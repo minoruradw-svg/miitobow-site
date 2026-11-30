@@ -51,7 +51,6 @@ button { font: inherit; cursor: pointer; }
 .pill:active { transform: none; }
 .pill:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid #20cfaf; outline-offset: 3px; }
 .top .pill { padding: 0 20px; font-size: 14px; }
-.js .top { opacity: 0; }
 
 /* ---------- 固定レイヤー：スマホ・カード・ミートボー（章をまたいで1つの世界として動く） ---------- */
 #bgw { position: fixed; inset: -10% 0; z-index: 0; pointer-events: none; background-image: radial-gradient(circle, rgba(31,34,35,.085) 1.2px, transparent 1.8px); background-size: 46px 46px; will-change: transform; }
@@ -174,7 +173,7 @@ h2 { font-size: var(--h2); font-weight: 800; line-height: 1.22; letter-spacing: 
 .video h2 { margin-bottom: 12px; }
 .video .txt { color: var(--ink2); }
 .vframe { position: relative; margin: 40px auto 0; width: min(360px, 86vw); aspect-ratio: 9 / 16; border-radius: 40px; background: #0a0c0d; padding: 10px; box-shadow: 0 40px 80px rgba(31,34,35,.16); }
-.vframe .in { position: relative; width: 100%; height: 100%; border-radius: 31px; overflow: hidden; background: #000; }
+.vframe .in { position: relative; width: 100%; height: 100%; border-radius: 31px; overflow: hidden; background: #f6f8f7; }
 .vframe img, .vframe video { width: 100%; height: 100%; object-fit: cover; }
 .vplay { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; border: 0; background: rgba(255,255,255,.94); box-shadow: 0 12px 30px rgba(0,0,0,.25); display: grid; place-items: center; transition: transform .2s; }
 .vplay:hover { transform: scale(1.06); }
@@ -356,7 +355,7 @@ footer a:hover { color: var(--ink); text-decoration: underline; }
       <div class="scr" id="s2Idle" style="opacity:1"><div class="status" style="top:46%;background:transparent;border:0;color:#9db5ad;font-weight:500">おねがいはまだありません</div></div>
       <div class="scr" id="s2Recv">
         <div class="pushn" id="pushN"><img src="assets/icon_96.webp" alt="" width="96" height="96"><div><small>パパクエ ・ いま</small><b>相手からお願いが届きました</b><span>ゴミ出し</span></div></div>
-        <div class="arrive" style="top:15%;background:rgba(214,189,123,.25)">返事をしてね</div>
+        <div class="arrive" id="recvArrive" style="top:15%;background:rgba(214,189,123,.25)">返事をしてね</div>
         <div class="rscroll" id="recvScroll"><img src="assets/scroll.webp" alt="" width="520" height="520"><div class="rs-in"><small>おねがいクエスト</small><span class="pchip">相手からのお願い</span><b>ゴミ出し</b><div class="rs-bt"><i>達成</i><i class="o">失敗</i><i class="o">延期</i></div></div><i class="bt-sp s1"></i><i class="bt-sp s2"></i><i class="bt-sp s3"></i><i class="bt-sp s4"></i></div>
         <div class="rq rq2" id="recvQ" style="top:42%"><small>おねがいクエスト</small><span class="pchip">相手からのお願い</span><b>ゴミ出し</b></div><i class="ripple" id="okRipple" style="left:50%;top:63%;width:20%;margin:-10% 0 0 -10%;border-color:rgba(214,189,123,.95)"></i><div class="status okb" id="okBtn" style="top:60%;background:var(--gold);color:#3a3217;border-color:var(--gold);font-weight:800">受ける</div>
         <div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0;z-index:19"></div>
@@ -386,7 +385,7 @@ footer a:hover { color: var(--ink); text-decoration: underline; }
 </div>
 <img class="mito-press" id="mitoPress" src="assets/life/press.webp" alt="" width="397" height="900" decoding="async" aria-hidden="true">
 <div class="q-done" id="qDone" aria-hidden="true"><b class="qd-txt">クエストが<br>できた！</b><i class="bt-sp s1"></i><i class="bt-sp s2"></i><i class="bt-sp s3"></i><i class="bt-sp s4"></i><i class="bt-sp s5"></i></div>
-<div class="tapdone" id="tapDone"><button class="nextgo" id="nextGo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8l6 6 6-6M6 14l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>下にスクロール</button><div class="tdrow"><span id="tdText">クエストができた！</span><button class="again" id="tapAgain" type="button">もう一度</button></div></div>
+<div class="tapdone" id="tapDone"><button class="nextgo" id="nextGo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8l6 6 6-6M6 14l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>次へ進む</button><div class="tdrow"><span id="tdText">クエストができた！</span><button class="again" id="tapAgain" type="button">もう一度</button></div></div>
 <button class="taphint" id="tapHint" type="button" aria-label="クエスト追加を押してみる"><i class="r1"></i><i class="r2"></i><span class="lb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 013 0V10l5.2 1.1A2 2 0 0118.8 13l-.7 6a2 2 0 01-2 1.8H11a2 2 0 01-1.6-.8L5 14.5a1.4 1.4 0 012.1-1.8L9 14.4z" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></svg><span class="lbt">ここ押してみてね</span></span></button>
 
 <main>
@@ -396,14 +395,14 @@ footer a:hover { color: var(--ink); text-decoration: underline; }
     <div class="copy" id="copy">
       <p class="eyebrow" data-in="glide" data-t="0.20">毎日を冒険にする、TODOアプリ。</p>
       <h1 aria-label="人生がパパッとクエストになる"><span class="sr">人生がパパッとクエストになる</span><span class="zv" data-zm="fv" aria-hidden="true"></span></h1>
-      <p class="lead" data-in="glide" data-t="1.95"><span class="d"><span class="nb">家族やパートナーとも、</span><span class="nb">一緒に使えるアプリです。</span></span><span class="m"><span class="nb">家族やパートナーとも、</span><span class="nb">一緒に使えるアプリです。</span></span></p>
-      <div class="cta" data-in="glide" data-t="2.03">
+      <p class="lead" data-in="glide" data-t="0.35"><span class="d"><span class="nb">家族やパートナーとも、</span><span class="nb">一緒に使えるアプリです。</span></span><span class="m"><span class="nb">家族やパートナーとも、</span><span class="nb">一緒に使えるアプリです。</span></span></p>
+      <div class="cta" data-in="glide" data-t="0.45">
         <a class="pill" href="https://apps.apple.com/jp/app/id6818682738" target="_blank" rel="noopener">App Storeで見る</a>
         <a class="sub" href="/support-papakue.html">サポート</a>
       </div>
-      <p class="note" data-in="glide" data-t="2.11">iPhone専用・iOS 15.5以降</p>
+      <p class="note" data-in="glide" data-t="0.55">iPhone専用・iOS 15.5以降</p>
     </div>
-    <div class="cta-m" id="ctam"><div class="cta-m-in" data-in="glide" data-t="2.03"><a class="pill" href="https://apps.apple.com/jp/app/id6818682738" target="_blank" rel="noopener">App Storeで見る</a><span class="note-m">iPhone専用・iOS 15.5以降</span></div></div>
+    <div class="cta-m" id="ctam"><div class="cta-m-in" data-in="glide" data-t="0.45"><a class="pill" href="https://apps.apple.com/jp/app/id6818682738" target="_blank" rel="noopener">App Storeで見る</a><span class="note-m">iPhone専用・iOS 15.5以降</span></div></div>
     <div class="cue" id="cue" aria-hidden="true"><span class="cq">パパクエを体験してみる？</span><span class="cs">スクロール<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
   </div>
 </section>
@@ -471,7 +470,7 @@ footer a:hover { color: var(--ink); text-decoration: underline; }
 </section>
 
 <!-- ===== 夜（ミートボーの生活の場面）→ 紹介動画へ ===== -->
-<section class="chapter" data-ch="bed" style="height:460vh">
+<section class="chapter" data-ch="bed" style="height:370vh">
   <div class="pin"><div class="card"><h2 class="sr">寝る前に、あれ、やったっけ。ロック画面を見ると、あと1件。残ってた。</h2></div></div>
 </section>
 
@@ -482,7 +481,7 @@ footer a:hover { color: var(--ink); text-decoration: underline; }
     <h2>43秒で、パパクエ。</h2>
     <p class="txt">再生ボタンを押すと、紹介動画が始まります。</p>
     <div class="vframe"><div class="in" id="vin">
-      <img src="assets/pr_poster.jpg" alt="パパクエの紹介動画（43秒）のポスター画像" width="720" height="1280" loading="lazy" id="vposter">
+      <img src="assets/pr_poster.jpg" alt="パパクエの紹介動画（43秒）のポスター画像" width="720" height="1280" decoding="async" id="vposter">
       <button class="vplay" id="vplay" type="button" aria-label="紹介動画を再生する（43秒）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l15 8-15 8z" fill="#1f2223"/></svg></button>
     </div></div>
   </section>
@@ -631,6 +630,9 @@ html:not(.ready) #fx, html:not(.ready) .chapter .pin, html:not(.ready) #pp, html
 /* FV＝文字の場面（動画を真ん中に大きく） */
 .zv { margin-left: auto; margin-right: auto; width: min(100%, calc(56vh * 2.625)); }
 .copy .zv { width: min(100%, calc(max(150px, min(50vh, 83vh - 305px)) * 2.625)); } /* 画面が低いと、見出しの動画が下の「体験してみる？」の案内に重なるため、高さを残りの余白から逆算して縮める */
+/* 見出し動画が終わったら、動画の下端に全文を文字で出す（動画は最後のコマも一部の言葉だけのため）。ヒーローは font-size:0 なので、大きさと行の高さを明示 */
+.zvfull-t { position: absolute; left: 0; right: 0; bottom: 5%; z-index: 1; text-align: center; font-size: clamp(14px, 1.5vw, 24px); line-height: 1.4; font-weight: 800; color: #17323a; opacity: 0; transition: opacity .5s ease; pointer-events: none; padding: 0 4%; }
+.zv.ended .zvfull-t { opacity: 1; }
 .copy .lead, [data-ch="s2"] .card .txt, [data-ch="s3"] .card .txt { text-wrap: balance; }
 .hero { height: 260vh; height: 260svh; }
 .stage { display: flex; align-items: center; justify-content: center; padding-top: 64px; }
@@ -642,7 +644,7 @@ html:not(.ready) #fx, html:not(.ready) .chapter .pin, html:not(.ready) #pp, html
 .copy .note { margin-top: 12px; font-size: 14px; color: #3d433f; }
 /* 文字の場面（章）：中央・巨大な動画＋短い説明 */
 [data-ch="s2"] .pin, [data-ch="s3"] .pin { justify-content: center; align-items: center; padding: 56px var(--gx) 0; text-align: center; }
-[data-ch="s2"] .card, [data-ch="s3"] .card { width: min(1280px, 100%); opacity: var(--vis, 0); transform: translateY(calc((1 - var(--vis, 0)) * 22px)) scale(calc(1 - var(--hv, 0) * .75)); }
+[data-ch="s2"] .card, [data-ch="s3"] .card { width: min(1280px, 100%); opacity: var(--vis, 0); transform: translateY(var(--lift, 0px)) translateY(calc((1 - var(--vis, 0)) * 22px)) scale(calc(1 - var(--hv, 0) * .75)); }
 [data-ch="s2"] .card .txt, [data-ch="s3"] .card .txt { font-size: clamp(18px, 1.55vw, 26px); color: #343a36; font-weight: 500; max-width: 34em; margin: clamp(10px, 2vh, 22px) auto 0; line-height: 1.75; }
 [data-ch="s2"] .card .sm { color: #4a504b; font-size: 14px; }
 [data-ch="s2"] .no, [data-ch="s3"] .no { color: #3d433f; font-size: 15px; margin-bottom: 6px; }
@@ -660,10 +662,11 @@ html:not(.ready) #fx, html:not(.ready) .chapter .pin, html:not(.ready) #pp, html
 .tapdone span { background: #fff; border: 2px solid #1e9a70; border-radius: 999px; padding: 9px 20px; }
 .tapdone.on { opacity: 1; visibility: visible; pointer-events: auto; }
 .taphint { position: fixed; left: 0; top: 0; z-index: 9; width: 80px; height: 80px; margin: -40px 0 0 -40px; border: 0; border-radius: 50%; background: transparent; padding: 0; opacity: 0; visibility: hidden; will-change: transform, opacity; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.taphint::before { content: ""; position: absolute; inset: 22px; border-radius: 50%; background: rgba(255,255,255,.3); border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(23,50,58,.55); }
-.taphint i { position: absolute; inset: 6px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(23,50,58,.5), 0 0 16px rgba(255,255,255,.7); animation: tapring 1.6s ease-out infinite; }
+/* 光る輪＝押す対象の外周に沿う枠（以前は対象の真ん中に白い円を描き、ボタンの文字を隠していた） */
+.taphint::before { display: none; }
+.taphint i { position: absolute; inset: 0; border-radius: inherit; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(23,50,58,.5), 0 0 16px rgba(255,255,255,.7); animation: tapring 1.6s ease-out infinite; }
 .taphint .r2 { animation-delay: .8s; }
-@keyframes tapring { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes tapring { 0% { inset: 0; opacity: 1; } 100% { inset: -14px; opacity: 0; } }
 .taphint .lb { position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(calc(-50% + var(--sh, 0px))); white-space: nowrap; background: #17323a; color: #fff; font-weight: 800; font-size: 18px; line-height: 1; padding: 12px 17px 12px 13px; border-radius: 999px; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 20px rgba(0,0,0,.3); animation: tapbob 1.4s ease-in-out infinite; }
 .taphint .lb svg { width: 21px; height: 21px; flex: none; }
 @keyframes tapbob { 0%, 100% { margin-top: 0; } 50% { margin-top: 5px; } }
@@ -690,7 +693,7 @@ html:not(.ready) #fx, html:not(.ready) .chapter .pin, html:not(.ready) #pp, html
 /* v10 第2段：03 REQUEST以降＋TRY＋夜＋DLも「場面の交代」。押して進める */
 .v9only { display: none !important; }
 [data-ch="s4"] .pin, [data-ch="s5"] .pin, [data-ch="bed"] .pin { justify-content: center; align-items: center; padding: 56px var(--gx) 0; text-align: center; }
-[data-ch="s4"] .card, [data-ch="s5"] .card, [data-ch="bed"] .card { width: min(1280px, 100%); opacity: var(--vis, 0); transform: translateY(calc((1 - var(--vis, 0)) * 22px)) scale(calc(1 - var(--hv, 0) * .75)); }
+[data-ch="s4"] .card, [data-ch="s5"] .card, [data-ch="bed"] .card { width: min(1280px, 100%); opacity: var(--vis, 0); transform: translateY(var(--lift, 0px)) translateY(calc((1 - var(--vis, 0)) * 22px)) scale(calc(1 - var(--hv, 0) * .75)); }
 [data-ch="s4"] .card .txt { font-size: clamp(18px, 1.55vw, 26px); color: #343a36; font-weight: 500; max-width: 34em; margin: clamp(10px, 2vh, 22px) auto 0; line-height: 1.75; text-wrap: balance; }
 [data-ch="s4"] .no { color: #3d433f; font-size: 15px; margin-bottom: 6px; }
 .zvfull { position: fixed; inset: 0; z-index: 4; opacity: 0; visibility: hidden; pointer-events: none; }
@@ -703,7 +706,7 @@ html:not(.ready) #fx, html:not(.ready) .chapter .pin, html:not(.ready) #pp, html
 @media (max-width: 999px) {
   [data-ch="s4"] .pin, [data-ch="s5"] .pin, [data-ch="bed"] .pin { padding: 56px 20px 0; }
   [data-ch="s4"] .card .txt { display: block; font-size: 16px; line-height: 1.7; margin-top: 6px; }   /* v9の「スマホは説明文を隠す」(下の方)を打ち消して、お願いの説明文を出す(iPhoneで見て、何の話か分からないとの指摘) */
-  [data-ch="s4"] { height: 440vh !important; height: 440svh !important; } [data-ch="s5"] { height: 440vh !important; height: 440svh !important; } [data-ch="bed"] { height: 370vh !important; height: 370svh !important; }
+  [data-ch="s4"] { height: 440vh !important; height: 440svh !important; } [data-ch="s5"] { height: 440vh !important; height: 440svh !important; } [data-ch="bed"] { height: 290vh !important; height: 290svh !important; }
   
   .demo .zv, .closing .zv { aspect-ratio: 5 / 4; width: 100%; }
 }
@@ -755,7 +758,7 @@ html:not(.ready) #fx, html:not(.ready) .chapter .pin, html:not(.ready) #pp, html
 .aband { position: absolute; left: 0; right: 0; top: 19%; display: flex; justify-content: center; }
 .aband span { background: rgba(0,0,0,.6); border-radius: .9em; padding: .4em .9em; font-size: 1.05em; font-weight: 800; color: #f1e8cf; white-space: nowrap; }
 .anote { position: absolute; left: 50%; top: 70%; transform: translate(-50%, -50%); background: #f5f1e7; color: #17323a; border-radius: 1em; padding: .4em .9em; font-size: 1em; font-weight: 800; white-space: nowrap; }
-.atap { position: absolute; left: 0; right: 0; top: 81%; text-align: center; font-size: .73em; color: #9db5ad; }
+.atap { position: absolute; left: 0; right: 0; top: 81%; text-align: center; font-size: .82em; color: #c5d6cf; }
 </style>
 <button class="lockskip" id="lockSkip" type="button" hidden>スキップして先へ</button>
 <div class="statebar" id="stateBar" aria-hidden="true"><svg class="fing" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 013 0V10l5.2 1.1A2 2 0 0118.8 13l-.7 6a2 2 0 01-1.9 1.8H11a2 2 0 01-1.6-.8L5 14.5a1.4 1.4 0 012.1-1.8L9 14.4z" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></svg><span id="sbT"></span></div>
@@ -905,6 +908,6 @@ html.lockfix body { position: fixed; left: 0; right: 0; width: 100%; }
 /* スタンプを押す場面：ミートボーが携帯を押そうとしている絵を、スマホの左に（PCのみ） */
 .mito-press { position: fixed; left: 0; top: 0; z-index: 5; width: auto; opacity: 0; visibility: hidden; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 18px 22px rgba(31,34,35,.18)); transform-origin: 50% 100%; }
 </style>
-<script src="app.js?v=10-20261109c"></script>
+<script src="app.js?v=10-20261130a"></script>
 </body>
 </html>

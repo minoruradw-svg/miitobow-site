@@ -30,9 +30,9 @@
     s6: { src: "assets/life/life_s6.webp", alt: "", label: "ゴミ出しが終わった", bubble: "ゴミ出し、助かった！" },
     s7: { src: "assets/life/life_s7.webp", alt: "", label: "寝る前に", bubble: "なんか忘れてないっけ？" } };
   const LIFE_CH = { s3: "s3", s4: "s5", s5: "s6", bed: "s7" };   // 章ID→LIFEのキー
-  const LIFE_WIN = { s2: [.24, .32, .44, .52], s3: [.27, .34, .50, .60], s4: [.20, .28, .42, .50], s5: [.20, .28, .42, .50], bed: [.05, .11, .90, .96] };   // [出始め, 出きる, 消え始め, 消えきる]
+  const LIFE_WIN = { s2: [.24, .32, .44, .52], s3: [.27, .34, .50, .60], s4: [.16, .24, .44, .52], s5: [.16, .24, .44, .52], bed: [.05, .11, .94, .99] };   // [出始め, 出きる, 消え始め, 消えきる]
   /* 触れる場面の窓（スクロール進行度）。文字の場面が縮んで消える窓 hv／スマホが入る窓 ph／スマホが出ていく開始 out */
-  const WIN = { s2: { hv: [.18, .26] }, s3: { hv: [.20, .30] }, s4: { hv: [.10, .18], ph: [.50, .62], out: .95 }, s5: { hv: [.10, .18], ph: [.50, .62], out: .95 }, bed: { hv: [0, 0] } };
+  const WIN = { s2: { hv: [.18, .26] }, s3: { hv: [.20, .30] }, s4: { hv: [.10, .18], ph: [.46, .58], out: .95 }, s5: { hv: [.10, .18], ph: [.46, .58], out: .95 }, bed: { hv: [0, 0] } };
   /* 文字の場面＝よそおいモーションで書き出した動画（PC=16:9 / スマホ=9:16）。構成表は v10/zukai/ */
   const ZV = { req: { pc: "assets/zm/req_pc.mp4", sp: "assets/zm/req_sp.mp4", end: "assets/zm/req_pc_end.jpg", endSp: "assets/zm/req_sp_end.jpg" }, thx: { pc: "assets/zm/thx_pc.mp4?v=20261108e", sp: "assets/zm/thx_sp.mp4?v=20261108e", end: "assets/zm/thx_pc_end.jpg?v=20261108e", endSp: "assets/zm/thx_sp_end.jpg?v=20261108e" }, dl: { pc: "assets/zm/dl_pc.mp4", sp: "assets/zm/dl_sp.mp4", end: "assets/zm/dl_pc_end.jpg", endSp: "assets/zm/dl_sp_end.jpg" }, fv: { pc: "assets/zm/fv_pc.mp4?v=20261108a", sp: "assets/zm/fv_sp.mp4?v=20261108a", end: "assets/zm/fv_pc_end.jpg?v=20261108a", endSp: "assets/zm/fv_sp_end.jpg?v=20261108a" }, add: { pc: "assets/zm/add_pc.mp4", sp: "assets/zm/add_sp.mp4", end: "assets/zm/add_pc_end.jpg", endSp: "assets/zm/add_sp_end.jpg" } };
   /* 触れる体験（02 ADD＝ロック画面の「クエスト追加」を押す）の時間管理 */
@@ -124,11 +124,12 @@
   const bezT = (P, e) => { const k = 1 - e; return Math.atan2(2 * k * (P[1].y - P[0].y) + 2 * e * (P[2].y - P[1].y), 2 * k * (P[1].x - P[0].x) + 2 * e * (P[2].x - P[1].x)); };
   function camD() { return M ? camFor(.5 * W, yPhone("s4", G.s4, 84), 1, G.P2x, G.P2y) : camFor(.5 * W, .5 * H + 32, 1, G.P2x, G.P2y); }
   /* 受けたお願い：通知バナー（届いた時）→「受ける」後はカードが巻物のクエストに（ぽんと変わる） */
+  /* 通知バナーは、すぐ不透明にして上から滑り込ませる（半透明の間、後ろの見出しが透けていた）。「返事をしてね」は、受けたら消す（巻物の後ろから文字がはみ出していた） */
   function setRecv(op, p4, p5) {
     const mo = sm(seg(p4, .90, .955)), mg = o4(seg(p4, .90, .96)), pn = o4(seg(p4, .695, .745)) * (1 - sm(seg(p4, .80, .86))) * (p5 === 0 ? 1 : 0);
-    recvQ.style.opacity = String(op * (1 - mo)); recvScroll.style.opacity = String(op * mo);
+    recvQ.style.opacity = String(op * (1 - mo)); recvScroll.style.opacity = String(op * mo); { const ra = document.getElementById("recvArrive"); if (ra) ra.style.opacity = String(op * (1 - mo)); }   // 「返事をしてね」も、受けたら消す（巻物の後ろから文字がはみ出していた）
     recvScroll.style.transform = `scale(${(lerp(.55, 1, mg) + .09 * bell(seg(p4, .92, .975))).toFixed(3)}) rotate(${(lerp(-9, 0, mg)).toFixed(2)}deg)`; recvScroll.classList.toggle("sp", mo > .5 && !RM);
-    pushN.style.opacity = String(pn); pushN.style.transform = `translateY(${((1 - pn) * -120).toFixed(1)}%)`; }
+    pushN.style.opacity = String(Math.min(1, pn * 6)); pushN.style.transform = `translateY(${((1 - pn) * -120).toFixed(1)}%)`; }
   function S4(p) { const o = base(), A = base4(), D = camD(), P = flightPts(), e = io5(seg(p, .32, .64)), ec = io5(seg(p, .35, .66));
     let cx = lerp(A.cx, D.cx, ec), cy = lerp(A.cy, D.cy, ec), cs = 1, cr = 0; const B = bez(P, e);
     if (!M) cy = lerp(A.cy, D.cy, 0) + (B.y - P[0].y) * .35 * (e > 0 && e < 1 ? 1 : (e >= 1 ? 1 : 0)); else cx = (B.x - P[0].x) * .4 * bell(e);
@@ -174,7 +175,7 @@
     const id = ids[i], p = pin(id), enter = sm(1 - (tops[i] - scrollY) / H), cur = FN[id](p);
     if (enter >= 1 || scrollY >= tops[i]) return cur;
     const prev = i === 0 ? heroState(9) : FN[ids[i - 1]](1), tgt = FN[id](0);
-    const fast = id === "s2" ? sm(seg(enter, .3, 1)) : tgt.p1op < .01 && tgt.p2op < .01 ? sm(clamp(enter * 3)) : ((prev.p1op < .01 && prev.p2op < .01) ? sm(seg(enter, .6, 1)) : enter);   // スマホのない場面からは、スマホの登場を後ろ40%へ（デモに残像を出さない）
+    const fast = id === "s2" ? sm(seg(enter, .05, .75)) : tgt.p1op < .01 && tgt.p2op < .01 ? sm(clamp(enter * 3)) : ((prev.p1op < .01 && prev.p2op < .01) ? sm(seg(enter, .6, 1)) : enter);   // スマホのない場面からは、スマホの登場を後ろ40%へ（デモに残像を出さない）
     const r = mix(prev, tgt, fast); if (id === "s2") r.cy -= (1 - fast) * .2 * H;   // スマホが下から1回だけ上がって、最終位置で止まる
     return r;
   }
@@ -228,7 +229,7 @@
   }
   let sqSwap = false;
   function details(S, now) {
-    const p2 = pin("s2"), p3 = pin("s3"), p4 = vReq(), p5 = STG.s5.v, u4 = pin("s4"), u5 = pin("s5"), ub = pin("bed");
+    const p2 = pin("s2"), p3 = pin("s3"), p4 = vReq(), p5 = STG.s5.v, u4 = pin("s4"), u5 = pin("s5"), ib0 = IDX.bed, ub = clamp((scrollY - (tops[ib0] - .8 * H)) / Math.max(1, hs[ib0] - H + 1.4 * H));
     // ---- S2：スマホ画面から巻物が浮かび、ほどけ、奥行きをもって広がり、1本に巻き戻る ----
     const cam = { cx: S.cx, cy: S.cy };
     qcs.forEach((c, i) => { const g = (M ? S2M : S2P)[i], k = o4(seg(p2, .04 + .20 * i, .18 + .20 * i)), ku = sm(seg(k, 0, .3)), Hs = M ? 1 : clamp(H / 900, .8, 1.3), PWs = PW * G.sc;
@@ -268,7 +269,7 @@
     const press = (p4 > .16 && p4 < .22) ? 1 : 0; sendStatus.style.transform = `scale(${press ? .96 : 1})`;
     setText(sendStatus, p4 < .22 ? "おねがいを送る" : (p4 < .82 && p5 === 0 ? "返事を待っています" : "受けてもらいました"));
     s2Idle.style.opacity = String(1 - sm(seg(p4, .64, .68))); const swapped = p4 >= .72;
-    s2Recv.style.opacity = String(sm(seg(p4, .68, .74)) * (1 - sm(seg(p5, .78, .84)))); setRecv(swapped ? 1 : 0, p4, p5);
+    s2Recv.style.opacity = String(sm(seg(p4, .64, .69)) * (1 - sm(seg(p5, .78, .84)))); setRecv(swapped ? 1 : 0, p4, p5);
     okBtn.classList.toggle("on", p4 > .82 && p4 < .88); okRipple.style.opacity = String(Math.sin(seg(p4, .79, .88) * Math.PI)); okRipple.style.transform = `scale(${.4 + 1.2 * seg(p4, .79, .88)})`; recvStatus.style.opacity = String(p4 > .86 || p5 > 0 ? 1 : 0); setText(recvStatus, p5 > .1 ? "完了しました。おつかれさま！" : p4 > .94 ? "クエストになりました！" : "受けています");
     const tg = true;
     tag1.style.opacity = String(tg ? sm(seg(p4, 0, .08)) * (1 - sm(seg(p4, .26, .32))) * (p5 === 0 ? 1 : 0) * (scrollY > tops[IDX.s4] - H * .5 ? 1 : 0) : 0);
@@ -326,9 +327,10 @@
     // ---- 章テキストの出入り ----
     chEls.forEach((el, i) => { const c = cards[i]; if (!c || !el.classList.contains("chapter")) return; const id = ids[i], p = clamp((scrollY - tops[i]) / Math.max(1, hs[i] - H));
       const scn = id === "s2" || id === "s3" || id === "s4" || id === "s5" || id === "bed";
-      const a = scn ? sm(clamp((scrollY - tops[i] + .8 * H) / (.4 * H))) : sm(clamp((scrollY - tops[i] + H * .14) / (H * .14)));
+      const a = scn ? sm(clamp((scrollY - tops[i] + 1.15 * H) / (.35 * H))) : sm(clamp((scrollY - tops[i] + H * .14) / (H * .14)));
       let out = 1 - sm(seg(p, .93, 1));
       if (scn) { const hv = sm(seg(p, WIN[id].hv[0], WIN[id].hv[1])); out = id === "bed" ? 0 : 1 - hv; c.style.setProperty("--hv", hv.toFixed(3)); }
+      c.style.setProperty("--lift", (-(scn && id !== "s2" ? Math.max(0, tops[i] - scrollY) : 0)).toFixed(1) + "px");   // 章の見出しは、入場中は画面の中央に持ち上げて見せる（貼り付く前は舞台が画面の下にあり、白画面になっていた）
       if (id === "s4") s4Vis = phWin(p, "s4");
       const vv = a * out; if (id === "s5") thxVis = vv;
       if (vv > .5 && !c.classList.contains("on")) { c.classList.add("on"); zvPlay(id, true); if (id === "s5") holdStart("thx"); } else if (vv < .05 && c.classList.contains("on")) { c.classList.remove("on"); zvPlay(id, false); }
@@ -378,7 +380,6 @@
   function intro() {
     $$("[data-in]").forEach(el => el.style.opacity = ""); top.style.opacity = "";
     if (RM || !canAnimate) { letters.forEach(l => { l.style.opacity = 1; }); introP = 1; return; }
-    top.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: "ease-out", fill: "both" });
     $$("[data-in]").forEach(el => { const d = (+el.dataset.t || 0) * 1000, glide = el.dataset.in === "glide";
       el.animate(glide ? [{ opacity: 0, transform: "translateY(46px)" }, { opacity: 1, transform: "none" }] : [{ opacity: 0 }, { opacity: 1 }], { duration: glide ? 550 : 600, delay: d, easing: EASE.expo, fill: "both" }); });
     letters.forEach((l, i) => { const p = PAP[i], tot = p.d1 + p.d2, o1 = p.d1 / tot;
@@ -403,15 +404,19 @@
   /* ---------- 文字の場面＝動画（必要になった時にJSで作る。muted / playsinline / preload=metadata） ---------- */
   const zvBox = {}; $$("[data-zm]").forEach(b => { zvBox[b.dataset.zm] = { box: b, v: null }; });
   const zvKey = { fv: "fv", s3: "add", s4: "req", s5: "thx" }; const zvOn = {};
+  /* 見出し動画は短い言葉が入れ替わり、最後のコマも一部の言葉だけ。動画が終わったら、見出しの全文を文字でも出す（初めて開いた人が何のアプリか読めるように） */
+  const ZFULL = { fv: "人生がパパッとクエストになる", add: "思いついたら、パパッと追加。", req: "家族やパートナーに、お願いする。" };
+  function zvEnded(z, on) { if (z && z.box) z.box.classList.toggle("ended", !!on); }
   function zvEnsure(k) {
     const z = zvBox[k]; if (!z || z.v || !ZV[k]) return z;
-    if (RM) { const im = new Image(); im.alt = ""; im.src = M ? ZV[k].endSp : ZV[k].end; z.box.appendChild(im); z.v = im; return z; }
+    if (ZFULL[k] && !z.box.querySelector(".zvfull-t")) { const s = document.createElement("span"); s.className = "zvfull-t"; s.textContent = ZFULL[k]; z.box.appendChild(s); }
+    if (RM) { const im = new Image(); im.alt = ""; im.src = M ? ZV[k].endSp : ZV[k].end; z.box.appendChild(im); z.v = im; zvEnded(z, true); return z; }
     const v = document.createElement("video"); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "metadata"; v.setAttribute("aria-hidden", "true");
-    v.src = M ? ZV[k].sp : ZV[k].pc; v.addEventListener("error", () => zvFallback(k)); z.box.appendChild(v); z.v = v; return z; }
-  function zvFallback(k) { const z = zvBox[k]; if (!z || !z.v || z.v.tagName !== "VIDEO" || !ZV[k]) return; const im = new Image(); im.alt = ""; im.src = M ? ZV[k].endSp : ZV[k].end; try { z.box.replaceChild(im, z.v); } catch (e) { return; } z.v = im; }   // 動画が読めない・自動再生できない時でも、見出しの最後の絵が出る
+    v.src = M ? ZV[k].sp : ZV[k].pc; v.addEventListener("error", () => zvFallback(k)); v.addEventListener("ended", () => zvEnded(z, true)); z.box.appendChild(v); z.v = v; return z; }
+  function zvFallback(k) { const z = zvBox[k]; if (!z || !z.v || z.v.tagName !== "VIDEO" || !ZV[k]) return; const im = new Image(); im.alt = ""; im.src = M ? ZV[k].endSp : ZV[k].end; try { z.box.replaceChild(im, z.v); } catch (e) { return; } z.v = im; zvEnded(z, true); }   // 動画が読めない・自動再生できない時でも、見出しの最後の絵が出る
   function zvPlay(id, on) {
     const k = zvKey[id]; if (!k) return; const z = zvEnsure(k); if (!z || !z.v || RM) return;
-    if (on) { try { z.v.currentTime = 0; const pr = z.v.play(); if (pr && pr.catch) pr.catch(err => { if (err && err.name === "NotAllowedError") zvFallback(k); }); } catch (e) {} } else { try { z.v.pause(); z.v.currentTime = 0; } catch (e) {} }
+    if (on) { zvEnded(z, false); try { z.v.currentTime = 0; const pr = z.v.play(); if (pr && pr.catch) pr.catch(err => { if (err && err.name === "NotAllowedError") zvFallback(k); }); } catch (e) {} } else { zvEnded(z, false); try { z.v.pause(); z.v.currentTime = 0; } catch (e) {} }
   }
   function zvPrepare() { ["add", "req", "thx"].forEach(k => { const el = zvBox[k] && (zvBox[k].box.closest(".chapter") || document.querySelector('[data-ch="s5"]')); if (el && !zvBox[k].v && el.getBoundingClientRect().top < H * 2.2) zvEnsure(k); }); }
   function zvScroll() { [["dl", document.querySelector(".closing")]].forEach(([k, el]) => { if (!zvBox[k] || !el) return; const r = el.getBoundingClientRect(), near = r.top < H * 1.6 && r.bottom > -H * .5; if (near) zvEnsure(k); const on = r.top < H * .6 && r.bottom > H * .35; if (on !== !!zvOn[k]) { zvOn[k] = on; const z = zvEnsure(k); if (z && z.v && !RM) { try { if (on) { z.v.currentTime = 0; const pr = z.v.play(); if (pr && pr.catch) pr.catch(() => {}); } else { z.v.pause(); z.v.currentTime = 0; } } catch (e) {} } } }); }
@@ -561,26 +566,28 @@
       if (x < 12 || x + w > W - 12 || r.height < 200) ok = false; else { qDone.style.setProperty("--qx", x.toFixed(0) + "px"); qDone.style.setProperty("--qy", y.toFixed(0) + "px"); qDone.style.transform = `translate3d(${x.toFixed(0)}px,${y.toFixed(0)}px,0)`; } } }
     if (ok !== qdOn) { qdOn = ok; qDone.classList.toggle("on", ok); if (!ok) qDone.style.opacity = "0"; } }
   let hintOwner = "", doneOwner = "";
+  const wentNext = {};   // 「次へ進む／スキップ」で次の章へ運んだ場面は、完了ボタンを出さない（押しても動かないボタンが残るのを防ぐ）
   function hintFrame(S, p3, u4, u5) {
     stgTick("s4", performance.now(), phWin(u4, "s4") > .5); stgTick("s5", performance.now(), phWin(u5, "s5") > .5);
     let best = { op: 0 };
     { const idle = TAP.st === 0, win = o4(seg(p3, .64, .72)) * (1 - sm(seg(p3, .90, .95))), op = idle ? win * S.p1op : 0;
-      if (op > best.op) { const r = ripple.getBoundingClientRect(); best = { key: "s3", op, x: r.left + r.width / 2, y: r.top + r.height / 2, lab: "ここ押してみてね" }; } }
-    [["s4", u4], ["s5", u5]].forEach(([k, u]) => { const g = STG[k], el = stgActive(k) ? g.tgt()[g.i] : null; if (!el) return; const wv = phWin(u, k) * o4(seg(u, WIN[k].ph[1], WIN[k].ph[1] + .05)); if (wv > best.op) { const r = el.getBoundingClientRect(); best = { key: k, op: wv, x: r.left + r.width / 2, y: r.top + r.height / 2, lab: g.lab[g.i] }; } });
+      if (op > best.op) { const r = ripple.getBoundingClientRect(); best = { key: "s3", op, x: r.left + r.width / 2, y: r.top + r.height / 2, w: 80, h: 80, rad: "50%", lab: "ここ押してみてね" }; } }
+    [["s4", u4], ["s5", u5]].forEach(([k, u]) => { const g = STG[k], el = stgActive(k) ? g.tgt()[g.i] : null; if (!el) return; const wv = phWin(u, k) * o4(seg(u, WIN[k].ph[1], WIN[k].ph[1] + .05)); if (wv > best.op) { const r = el.getBoundingClientRect(); best = { key: k, op: wv, x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.max(44, r.width + 12), h: Math.max(44, r.height + 12), rad: Math.min(Math.max(44, r.height + 12) / 2, 28) + "px", lab: g.lab[g.i] }; } });
     hintOwner = best.op > .02 ? best.key : ""; { const al = best.lab || "クエスト追加を押してみる"; if (tapHint.getAttribute("aria-label") !== al) tapHint.setAttribute("aria-label", al); }
     tapHint.style.opacity = String(best.op); tapHint.style.visibility = best.op > .02 ? "visible" : "hidden";
     if (best.op > .02) { const lt = tapHint.querySelector(".lbt"); if (lt.textContent !== best.lab) { lt.textContent = best.lab; hintW = 0; }
+      tapHint.style.width = best.w + "px"; tapHint.style.height = best.h + "px"; tapHint.style.margin = (-best.h / 2) + "px 0 0 " + (-best.w / 2) + "px"; tapHint.style.borderRadius = best.rad;
       tapHint.style.transform = `translate3d(${best.x}px,${best.y}px,0)`; const lb = tapHint.querySelector(".lb"); if (!hintW) hintW = lb.offsetWidth; const l = best.x - hintW / 2, rt = best.x + hintW / 2, sh = l < 8 ? 8 - l : rt > W - 8 ? W - 8 - rt : 0; tapHint.style.setProperty("--sh", sh.toFixed(1) + "px"); }
     let dk = "", dt = "";
-    if (TAP.st === 2 && p3 > .66 && p3 < .92) { dk = "s3"; dt = "クエストができた！"; }
-    else [["s4", u4], ["s5", u5]].forEach(([k, u]) => { const g = STG[k]; if (g.i >= g.stops.length - 1 && phWin(u, k) > .5) { dk = k; dt = g.done; } });
+    if (TAP.st === 2 && p3 > .66 && p3 < .92 && !wentNext.s3) { dk = "s3"; dt = "クエストができた！"; }
+    else [["s4", u4], ["s5", u5]].forEach(([k, u]) => { const g = STG[k]; if (g.i >= g.stops.length - 1 && phWin(u, k) > .5 && !wentNext[k]) { dk = k; dt = g.done; } });
     doneOwner = dk; qDoneFrame(dk === "s3" ? "s3" : dk === "s4" ? "s4" : (M && dk === "s5") ? "s5" : ""); tapDone.classList.toggle("on", !!dk); { const tdt = $("tdText"); if (dk && tdt.textContent !== dt) tdt.textContent = dt; }
     const wOn = { s3: o4(seg(p3, .64, .72)) * (1 - sm(seg(p3, .90, .95))) > .5, s4: phWin(u4, "s4") > .5, s5: phWin(u5, "s5") > .5 };
     const playing = (TAP.st === 1 && wOn.s3) || (!!STG.s4.anim && wOn.s4) || (!!STG.s5.anim && wOn.s5);
     const ph = dk ? 0 : (hintOwner ? 1 : (playing ? 2 : 0)), sb = $("stateBar"); sb.className = "statebar" + (ph ? " on sb" + ph : ""); if (ph) { const tx = ph === 1 ? "光っている所を押してね" : "見ていてね…"; if ($("sbT").textContent !== tx) $("sbT").textContent = tx; sb.querySelector(".fing").style.display = ph === 1 ? "" : "none"; }
   }
   tapHint.onclick = () => { const kb = document.activeElement === tapHint, o = hintOwner; if (o === "s3") tapStart(); else if (o) stgStart(o); if (kb) setTimeout(() => { if (tapDone.classList.contains("on")) tapAgain.focus(); }, 60); };
-  tapAgain.onclick = () => { if (doneOwner === "s3") { TAP.st = RM ? 2 : 1; TAP.t0 = performance.now(); } else if (doneOwner) { const g = STG[doneOwner]; g.v = 0; g.i = 0; g.anim = null; } };
+  tapAgain.onclick = () => { if (doneOwner) wentNext[doneOwner] = false; if (doneOwner === "s3") { TAP.st = RM ? 2 : 1; TAP.t0 = performance.now(); } else if (doneOwner) { const g = STG[doneOwner]; g.v = 0; g.i = 0; g.anim = null; } };
   window.__tap = TAP; window.__stg = STG;
 
   /* ---------- 押す場面のスクロール制御：押す番の間は、下へ進めない（上は動く） ----------
@@ -600,6 +607,7 @@
     const y = rawY(), prev = lockPrev, now = performance.now(); lockPrev = y; if (!lockOk()) { if (LS.cur) lockRelease(null); return; }
     if (LS.cur) { if (fixY === null) { if (y < LS.y - 2) { lockRelease("up"); return; } if (Math.abs(y - LS.y) > 1) window.scrollTo(0, LS.y); } return; }
     if (y <= prev || navUntil > now) return;
+    if (y - prev > H * 1.2) return;   // End・つまみドラッグ・リンクなど、一気に大きく飛んだ時は、行き先を尊重してロックしない（途中のロックに引き戻されて最下部へ行けなかった）
     Object.keys(LK).sort((a, b) => lockYof(a) - lockYof(b)).some(k => { if (LS.off[k]) return false; const ly = lockYof(k); if (prev <= ly && y >= ly) { lockSet(k); return true; } return false; });
   }, { passive: true });
   window.addEventListener("wheel", e => { if (!LS.cur || e.ctrlKey) return; if (e.deltaY < 0) { lockRelease("up"); if (e.cancelable) e.preventDefault(); window.scrollBy(0, e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY); return; } if (e.cancelable) e.preventDefault(); }, { passive: false });   // 下向きだけ止める。上へ戻す操作はロックを解く（コメントどおり「上は動く」）
@@ -609,20 +617,26 @@
   window.addEventListener("keydown", e => {
     if (!LS.cur) return;
     if (e.key === "Escape") { lockRelease("escaped"); return; }
+    if (e.key === "End") { lockRelease("skip"); return; }   // Endキー＝最下部へ行きたい意思なので、ロックを解いて通す
     if (["PageUp", "ArrowUp", "Home"].includes(e.key) && fixY === null) { lockRelease("up"); return; }
     const t = e.target && e.target.tagName, inter = t === "BUTTON" || t === "A" || t === "INPUT" || t === "TEXTAREA" || t === "SELECT";
     if ([" ", "PageDown", "ArrowDown", "End"].includes(e.key) && !(e.key === " " && inter)) e.preventDefault();
   });
-  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) { navUntil = performance.now() + 2500; lockRelease(null); if (a.getAttribute("href") === "#top") { e.preventDefault(); window.scrollTo(0, 0); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } } });
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) { navUntil = performance.now() + 2500; lockRelease(null);
+    /* 「特徴」は章の頭（スマホの絵だけで見出しも説明もない位置）ではなく、見出し・説明・巻物がそろった位置に運ぶ */
+    if (a.getAttribute("href") === "#features" && IDX.s2 !== undefined) { e.preventDefault(); const i = IDX.s2; try { history.replaceState(null, "", "#features"); } catch (er) {} window.scrollTo({ top: tops[i] + (hs[i] - H) * .56, behavior: RM ? "auto" : "smooth" }); return; }
+    if (a.getAttribute("href") === "#top") { e.preventDefault(); window.scrollTo(0, 0); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } } });
   window.addEventListener("hashchange", () => { navUntil = performance.now() + 2500; lockRelease(null); });
   window.addEventListener("popstate", () => { navUntil = performance.now() + 2500; lockRelease(null); });
   document.addEventListener("focusin", () => { navUntil = performance.now() + 800; });   // Tab でのフォーカス移動によるスクロールでは、ロックしない
-  const goNext = k => { navUntil = performance.now() + 2500; window.scrollTo({ top: tops[IDX[k]] + (hs[IDX[k]] - H) * .97, behavior: RM ? "auto" : "smooth" }); };
+  /* 「スキップして先へ」「次へ進む」＝次の章の頭へ運ぶ（以前は同じ章の97%＝スマホが薄くなった位置に着いて、完了ボタンが残り、2回目は動かなかった）。 */
+  const NEXT = { s3: "s4", s4: "s5", s5: "bed" };
+  const goNext = k => { const n = NEXT[k]; if (!n) return; const i = IDX[n]; navUntil = performance.now() + 2500; wentNext[k] = true; window.scrollTo({ top: tops[i] + (n === "bed" ? (hs[i] - H) * .08 : 0), behavior: RM ? "auto" : "smooth" }); };
   skipBtn.onclick = () => { const k = LS.cur; if (!k) return; lockRelease("skip"); if (k !== "hold") goNext(k); };
   $("nextGo").onclick = () => { const k = doneOwner; if (k) { if (LS.cur) lockRelease("done"); goNext(k); } };
   window.addEventListener("resize", () => { if (LS.cur && LS.cur !== "hold") requestAnimationFrame(() => { LS.y = lockYof(LS.cur); if (fixY !== null) { fixY = LS.y; document.body.style.top = -LS.y + "px"; } else window.scrollTo(0, LS.y); }); });
   /* 見出し動画の「短い言葉が次々出る間」は、スクロールを止める（全文が出そろうまで）。全文が出たら自由。下へ入った時だけ・最大7秒・動画が動かなければ解除。 */
-  const HOLD = { thx: 5.1 }; let hold = null, hLast = rawY(), hDown = false, hJump = 0;
+  const HOLD = {};   /* 見出し動画が出そろうまで止める機能は廃止（理由が画面に出ないまま最大7秒止まり、不具合に見えた）。全文は動画の終わりに文字でも出す */ let hold = null, hLast = rawY(), hDown = false, hJump = 0;
   function holdStart(k) { if (hold || LS.cur || !hDown || hJump > performance.now() || navUntil > performance.now() || !lockOk() || LS.off.hold || !HOLD[k]) return; const z = zvBox[k]; if (!z || !z.v || z.v.tagName !== "VIDEO") return; hold = { k, t0: performance.now() }; lockSet("hold"); }
   function holdDone() { const z = zvBox[hold.k], v = z && z.v, t = performance.now() - hold.t0; return !v || v.tagName !== "VIDEO" || v.ended || v.currentTime >= HOLD[hold.k] || t > 7000 || (t > 3000 && v.currentTime < .2); }
   function lockFrame() { if (hold && LS.cur !== "hold") hold = null; if (hold && holdDone()) { hold = null; lockRelease("done"); return; } if (LS.cur && LS.cur !== "hold" && LK[LS.cur].done()) lockRelease("done"); }
@@ -637,8 +651,8 @@
     buildCaps(); const e1 = expo(seg(p4, .26, .36)), e2 = expo(seg(p4, .76, .86));
     capEls.forEach((el, i) => { const enter = i === 0 ? expo(vis) : i === 1 ? e1 : e2, depth = i === 0 ? e1 + e2 : i === 1 ? e2 : 0;
       el.style.transform = `translateY(${((1 - enter) * 36 - depth * 30).toFixed(1)}px) scale(${Math.pow(.76, depth).toFixed(3)})`;
-      el.style.opacity = (clamp(enter * 1.4) * clamp(1.9 - depth) * Math.max(.35, 1 - .62 * depth)).toFixed(3);
-      el.style.color = depth > .5 ? "#7d857f" : "#1f2223"; el.style.setProperty("--mk", (enter * (1 - clamp(depth * 1.4))).toFixed(3)); }); }
+      el.style.opacity = (clamp(enter * 1.4) * clamp(1.9 - depth) * Math.max(.6, 1 - .4 * depth)).toFixed(3);
+      el.style.color = depth > .5 ? "#4a504b" : "#1f2223"; el.style.setProperty("--mk", (enter * (1 - clamp(depth * 1.4))).toFixed(3)); }); }
   let lastSt4 = -1; const dtxt = $("dtxt");
   const dcard = $("dcard"), dname = $("dname"), dok = $("dok"), dstamp = $("dstamp"), dreset = $("dreset"), dinput = $("dinput");
   let dState = 0;
@@ -656,6 +670,8 @@
 
   /* ---------- ループ ---------- */
   let smY = rawY(), lastT = 0;   // 描画に使うスクロール位置：実際の位置へなめらかに追従（止めると余韻でぴたっと止まる。逆スクロールも同じ道をたどる）
+  let afterOff = false;
+  function clearOverlays() { try { $("stateBar").className = "statebar"; tapDone.classList.remove("on"); tapHint.style.visibility = "hidden"; tapHint.style.opacity = "0"; qDoneFrame(""); downCue.classList.remove("on"); cueOn = false; hintOwner = ""; doneOwner = ""; } catch (e) {} }
   function frame(now) {
     requestAnimationFrame(frame);
     const real = rawY();
@@ -665,7 +681,8 @@
     px += (tx - px) * .08; py += (ty - py) * .08;
     const hy = scrollY / H, hs_ = sm(seg(hy, .55, 1.0));
     copy.style.transform = `scale(${1 - .55 * hs_})`; copy.style.opacity = String(1 - hs_); copy.style.visibility = hs_ > .98 ? "hidden" : ""; cue.style.setProperty("--co", String(Math.max(0, 1 - hy * 4)));
-    if (scrollY > afterTop - H * .2) { fx.classList.add("off"); return; }
+    if (scrollY > afterTop - H * .2) { fx.classList.add("off"); if (!afterOff) { afterOff = true; clearOverlays(); } return; }   // 紹介動画より下では演出を止める。そのとき固定の案内（見ていてね・下にスクロール等）が残らないよう、一度だけ片づける
+    afterOff = false;
     tapTick(now); zvPrepare(); lockFrame(); S = globalState(); const ease = apply(S); details(S, now);
     fx.classList.toggle("off", S.p1op * ease < .01 && S.p2op < .01 && S.ca < .01 && S.mop < .01 && handOp < .01);
   }
@@ -673,7 +690,7 @@
   if (CAN_HOVER && !LOW && !RM) window.addEventListener("pointermove", e => { tx = (e.clientX / innerWidth - .5) * 2; ty = (e.clientY / innerHeight - .5) * 2; }, { passive: true });
   const imgs = $$("#ph1 img, #mStill").slice(0, 3);
   const ready = Promise.all([document.fonts ? document.fonts.ready : 0, ...imgs.map(i => i.decode ? i.decode().catch(() => 0) : 0)]);
-  Promise.race([ready, new Promise(r => setTimeout(r, 1000))]).then(() => { measure();  t0 = performance.now(); window.__pkT0 = t0; document.documentElement.classList.add("ready"); intro(); setTimeout(() => { zvEnsure("fv"); zvPlay("fv", true); }, 500); });
+  Promise.race([ready, new Promise(r => setTimeout(r, 450))]).then(() => { measure();  t0 = performance.now(); window.__pkT0 = t0; document.documentElement.classList.add("ready"); intro(); setTimeout(() => { zvEnsure("fv"); zvPlay("fv", true); }, 500); });
   window.addEventListener("load", () => { measure();  });
   requestAnimationFrame(frame);
   window.__pk = { get S() { return S; }, get smY() { return smY; }, get cfLast() { return cfLast; }, pin5: () => pin('s5'), tops: () => tops, pin };
