@@ -688,6 +688,7 @@
           <div class="menu-pop abs" id="top-menu" hidden>
             <button class="menu-item" id="savedir-btn" type="button" hidden>📁 保存先未設定</button>
             <button class="menu-item" id="help-btn" type="button">⌨ キーボード操作</button>
+            <button class="menu-item" id="bg-btn" type="button">🎨 背景をかえる</button>
             <button class="menu-item" id="logout-btn" type="button">🔒 鍵をかけ直す</button>
             <a class="menu-item" href="/">← miitobow.com に戻る</a>
           </div>
@@ -3806,6 +3807,25 @@
     pinBoxes[0].focus();
   }
 })();
+</script>
+<!-- 動く背景（MOTION LIBRARY から選んだ20種を、淡く・ゆっくり。画面に見えている間だけ約20fps。動きを減らす設定では止めた1コマ。「⋯」メニューの「背景をかえる」で切り替え、選んだ番号はこの端末に覚える） -->
+<script src="/board-motion.js?v=20261130c" defer></script>
+<script>
+addEventListener("DOMContentLoaded", function () {
+  if (!window.MiitobowMotion) return;
+  var LIGHT = { bg: "#f6f9f4", a: "#dfeadb", b: "#e8efe0", c: "#cfe0c6" }, DARK = { bg: "#12180f", a: "#1d2819", b: "#222e1d", c: "#2a3823" };
+  var KEY = "miitobow-board-bg", ids = MiitobowMotion.list.map(function (i) { return i.id; }), cur = ids[0], mo = null;
+  try { var saved = localStorage.getItem(KEY); if (saved && MiitobowMotion.items[saved]) cur = saved; } catch (e) {}
+  function isDark() { var m = (getComputedStyle(document.documentElement).getPropertyValue("--bg") || "").trim(); var h = m.replace("#", ""); if (h.length === 6) { var v = parseInt(h, 16); return ((v >> 16) * 0.3 + ((v >> 8) & 255) * 0.59 + (v & 255) * 0.11) < 90; } return matchMedia("(prefers-color-scheme: dark)").matches; }
+  var btn = document.getElementById("bg-btn");
+  function label() { if (btn) btn.textContent = "🎨 背景をかえる（" + MiitobowMotion.items[cur].name + "）"; }
+  function run() { if (mo) mo.stop(); mo = MiitobowMotion.start(cur, { palette: isDark() ? DARK : LIGHT, period: 28 }); label(); }
+  run();
+  function sync() { if (mo) mo.setPalette(isDark() ? DARK : LIGHT); }
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync);
+  new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (btn) btn.addEventListener("click", function () { cur = ids[(ids.indexOf(cur) + 1) % ids.length]; try { localStorage.setItem(KEY, cur); } catch (e) {} run(); });
+});
 </script>
 </body>
 </html>
