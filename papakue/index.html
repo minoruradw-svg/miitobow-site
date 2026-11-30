@@ -630,7 +630,7 @@ html:not(.ready) #fx, html:not(.ready) .chapter .pin, html:not(.ready) #pp, html
 .zv video, .zv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(1.02); }
 /* FV＝文字の場面（動画を真ん中に大きく） */
 .zv { margin-left: auto; margin-right: auto; width: min(100%, calc(56vh * 2.625)); }
-.copy .zv { width: min(100%, calc(50vh * 2.625)); }
+.copy .zv { width: min(100%, calc(max(150px, min(50vh, 83vh - 305px)) * 2.625)); } /* 画面が低いと、見出しの動画が下の「体験してみる？」の案内に重なるため、高さを残りの余白から逆算して縮める */
 .copy .lead, [data-ch="s2"] .card .txt, [data-ch="s3"] .card .txt { text-wrap: balance; }
 .hero { height: 260vh; height: 260svh; }
 .stage { display: flex; align-items: center; justify-content: center; padding-top: 64px; }
