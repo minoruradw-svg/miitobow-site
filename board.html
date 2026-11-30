@@ -3817,9 +3817,9 @@
   #bg-picker .bgp-head b { font-size: 1.02rem; flex: 1; }
   #bg-picker .bgp-note { padding: 0 16px 8px; font-size: 0.76rem; color: var(--ink-soft); }
   #bg-picker .bgp-close { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink); font-size: 1rem; cursor: pointer; }
-  #bg-picker .bgp-tints { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 16px 10px; }
+  #bg-picker .bgp-tints { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 16px 10px; }
   #bg-picker .bgp-tints .lbl { font-size: 0.78rem; color: var(--ink-soft); margin-right: 2px; }
-  #bg-picker .bgp-tint { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border); padding: 0; cursor: pointer; background: var(--sw, #999); position: relative; }
+  #bg-picker .bgp-tint { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border); padding: 0; cursor: pointer; background: var(--sw, #999); position: relative; }
   #bg-picker .bgp-tint.std { background: conic-gradient(from 0deg, #e07a9a, #e8934a, #d9b43c, #5f9c39, #4a9cc4, #8a6bd0, #e07a9a); }
   #bg-picker .bgp-tint[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--fill); }
   #bg-picker .bgp-tint:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -3841,7 +3841,7 @@
     <div class="bgp-grid" id="bgp-grid"></div>
   </div>
 </div>
-<script src="/board-motion.js?v=20261130f" defer></script>
+<script src="/board-motion.js?v=20261130g" defer></script>
 <script>
 addEventListener("DOMContentLoaded", function () {
   if (!window.MiitobowMotion) return;
@@ -3859,7 +3859,12 @@ addEventListener("DOMContentLoaded", function () {
     ["sky", "空", "#6a8fe6", ["#5b82e0", "#7fa8ee", "#4a66cc"], ["#5a8cff", "#7cb0ff", "#4a6cf5"], 1, 1.1],
     ["fuji", "藤", "#9a7fdc", ["#8c6fd6", "#ab8fe2", "#7a58c4"], ["#9a6cff", "#b48cff", "#8452f5"], 1, 1.15],
     ["dawn", "夜明け", "linear-gradient(135deg,#8a7fe0,#f0a08a)", ["#8478dc", "#e88aa8", "#f0a066"], ["#8a78ff", "#ff7fae", "#ff9f5c"], 1, 1.05],
-    ["gray", "灰", "#8a918c", ["#7d857f", "#969d98", "#646c66"], ["#9aa39c", "#b0b8b2", "#848c86"], 1, 1.1]
+    ["gray", "灰", "#8a918c", ["#7d857f", "#969d98", "#646c66"], ["#9aa39c", "#b0b8b2", "#848c86"], 1, 1.1],
+    ["pastel", "パステル", "linear-gradient(135deg,#7fe0c0,#f5dc6a,#c0a0f5)", ["#44d4a8", "#b088f0", "#f0c828"], ["#5fe0b8", "#c0a0ff", "#f5d860"], 1.25, 1.1],
+    ["pop", "ポップ", "linear-gradient(135deg,#ff3d9a,#b4e01e,#10c4e4)", ["#ff2d8f", "#00b4d0", "#8fd400"], ["#ff3d9a", "#a8e61e", "#10ccec"], 1.5, 1.4],
+    ["blocks", "つみき", "conic-gradient(#e8362e 0 33.3%,#f5c400 0 66.6%,#2a62e0 0)", ["#ea2a0a", "#0f5ae8", "#f2bc00"], ["#ff3a2a", "#4a8cff", "#f5c400"], 1.6, 1.4],
+    ["wagashi", "和菓子", "linear-gradient(135deg,#8a9f58,#a85c60,#55709a)", ["#7f9a4e", "#4d6a94", "#a4575a"], ["#9cb866", "#c0686c", "#6088b8"], 1.2, 1.2],
+    ["night", "星空", "linear-gradient(135deg,#3a4cc8,#2a9cb8,#e8b830)", ["#3848c8", "#2a9ab8", "#e0a820"], ["#e8b830", "#4a5cf0", "#30b0d0"], 1.3, 1.3]
   ];
   function tintRow() { for (var i = 0; i < TINTS.length; i++) if (TINTS[i][0] === tint) return TINTS[i]; return TINTS[0]; }
   function pal(dark, strong) {
