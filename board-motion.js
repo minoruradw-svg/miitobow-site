@@ -81,7 +81,7 @@ const ITEM = Object.fromEntries(items.map(i => [i.id, i]));
 function render(it, t, props) {
   idCounter = 0;
   const exports = load(canon(it.file)); const Comp = exports[it.exp];
-  CUR.durationInFrames = it.dur; CUR.frame = Math.floor(t * it.dur) % it.dur;
+  CUR.durationInFrames = it.dur; CUR.frame = (t * it.dur) % it.dur;   // 小数のコマ（連続）で描く。整数に区切ると、ゆっくり再生した時にカクつく
   const r = Comp(props); return r && r.html ? r.html : '';
 }
 /* start(番号, {parent, palette:{bg,a,b,c}, period:秒, fps, opacity}) → {stop, setPalette} */
@@ -94,14 +94,14 @@ function start(id, o) {
   let pal = o.palette || { bg: '#f6f9f4', a: '#dfeadb', b: '#e8efe0', c: '#cfe0c6' };
   const mk = () => ({ backgroundColor: pal.bg, primaryColor: pal.a, secondaryColor: pal.b, accentColor: pal.c, speed: 1, scale: 1, intensity: 1, direction: 'right', text: '', words: [] });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const period = (o.period || 24) * 1000, step = 1000 / (o.fps || 20);
+  const period = (o.period || 24) * 1000, step = 1000 / (o.fps || 30);
   const fit = () => { const k = Math.max(innerWidth / 1920, innerHeight / 1080); inner.style.transform = 'scale(' + k + ') translate(-960px,-540px)'; };
   let last = -1e9, raf = 0, on = true, fixedT = o.t == null ? 0.18 : o.t;
   const draw = t => { try { inner.innerHTML = render(it, t, mk()); } catch (e) { inner.innerHTML = ''; } };
   function frame(now) {
     raf = requestAnimationFrame(frame);
     if (document.hidden || !on) return;
-    if (now - last < step) return; last = now;
+    if (now - last < step - 2) return; last = now;
     draw((now % period) / period);
   }
   fit(); addEventListener('resize', fit);
@@ -111,5 +111,16 @@ function start(id, o) {
     setPalette(p) { pal = p; if (reduce) draw(fixedT); }
   };
 }
-window.MiitobowMotion = { start, items: ITEM, list: items };
+/* thumb(番号, 要素, {palette, t}) → 要素の中に、止めた1コマを幅いっぱいに縮小して描く（一覧用） */
+function thumb(id, el, o) {
+  o = o || {}; const it = ITEM[id]; if (!it) return;
+  const pal = o.palette || { bg: '#f6f9f4', a: '#dfeadb', b: '#e8efe0', c: '#cfe0c6' };
+  const pr = { backgroundColor: pal.bg, primaryColor: pal.a, secondaryColor: pal.b, accentColor: pal.c, speed: 1, scale: 1, intensity: 1, direction: 'right', text: '', words: [] };
+  el.textContent = ''; const inner = document.createElement('div');
+  inner.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none;';
+  el.appendChild(inner);
+  const w = el.clientWidth || 160; inner.style.transform = 'scale(' + (w / 1920) + ')';
+  try { inner.innerHTML = render(it, o.t == null ? 0.35 : o.t, pr); } catch (e) { inner.innerHTML = ''; }
+}
+window.MiitobowMotion = { start, thumb, items: ITEM, list: items };
 })();

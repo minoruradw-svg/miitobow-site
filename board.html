@@ -3808,23 +3808,72 @@
   }
 })();
 </script>
-<!-- 動く背景（MOTION LIBRARY から選んだ20種を、淡く・ゆっくり。画面に見えている間だけ約20fps。動きを減らす設定では止めた1コマ。「⋯」メニューの「背景をかえる」で切り替え、選んだ番号はこの端末に覚える） -->
-<script src="/board-motion.js?v=20261130c" defer></script>
+<!-- 動く背景（MOTION LIBRARY から選んだ20種を、淡く・ゆっくり。画面に見えている間だけ描く。動きを減らす設定では止めた1コマ。「⋯」→「背景をかえる」で一覧から選ぶ。選んだものはこの端末に覚える） -->
+<style>
+  #bg-picker { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(10, 14, 8, 0.5); }
+  #bg-picker[hidden] { display: none; }
+  #bg-picker .bgp-card { width: min(640px, 100%); max-height: min(86vh, 760px); display: flex; flex-direction: column; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,0.3); overflow: hidden; }
+  #bg-picker .bgp-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+  #bg-picker .bgp-head b { font-size: 1.02rem; flex: 1; }
+  #bg-picker .bgp-note { padding: 0 16px 8px; font-size: 0.76rem; color: var(--ink-soft); }
+  #bg-picker .bgp-close { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink); font-size: 1rem; cursor: pointer; }
+  #bg-picker .bgp-grid { padding: 4px 14px 16px; overflow: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 520px) { #bg-picker .bgp-grid { grid-template-columns: repeat(2, 1fr); } }
+  #bg-picker .bgp-item { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; border: 2px solid var(--border); background: var(--surface-soft); color: var(--ink); cursor: pointer; font: inherit; text-align: left; }
+  #bg-picker .bgp-item:hover { border-color: var(--accent); }
+  #bg-picker .bgp-item[aria-pressed="true"] { border-color: var(--fill); box-shadow: 0 0 0 2px var(--accent-glow); }
+  #bg-picker .bgp-thumb { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--bg); border: 1px solid var(--border); }
+  #bg-picker .bgp-thumb.none { display: flex; align-items: center; justify-content: center; color: var(--ink-faint); font-size: 0.8rem; }
+  #bg-picker .bgp-name { font-size: 0.8rem; line-height: 1.25; }
+  #bg-picker .bgp-item[aria-pressed="true"] .bgp-name::before { content: "✓ "; color: var(--fill); font-weight: 700; }
+</style>
+<div id="bg-picker" role="dialog" aria-modal="true" aria-label="背景をえらぶ" hidden>
+  <div class="bgp-card">
+    <div class="bgp-head"><b>🎨 背景をえらぶ</b><button class="bgp-close" id="bgp-close" type="button" aria-label="閉じる">✕</button></div>
+    <div class="bgp-note">タップするとすぐ変わります。一覧は見やすいように濃く出しています（実際はもっと淡く動きます）。</div>
+    <div class="bgp-grid" id="bgp-grid"></div>
+  </div>
+</div>
+<script src="/board-motion.js?v=20261130d" defer></script>
 <script>
 addEventListener("DOMContentLoaded", function () {
   if (!window.MiitobowMotion) return;
   var LIGHT = { bg: "#f6f9f4", a: "#dfeadb", b: "#e8efe0", c: "#cfe0c6" }, DARK = { bg: "#12180f", a: "#1d2819", b: "#222e1d", c: "#2a3823" };
-  var KEY = "miitobow-board-bg", ids = MiitobowMotion.list.map(function (i) { return i.id; }), cur = ids[0], mo = null;
-  try { var saved = localStorage.getItem(KEY); if (saved && MiitobowMotion.items[saved]) cur = saved; } catch (e) {}
+  var TL = { bg: "#f6f9f4", a: "#c5dbbd", b: "#d9e6d1", c: "#aecaa3" }, TD = { bg: "#12180f", a: "#2f4326", b: "#38502d", c: "#456238" };   // 一覧の見本用（見分けやすい濃さ）
+  var KEY = "miitobow-board-bg", NONE = "none", list = MiitobowMotion.list, ids = list.map(function (i) { return i.id; }), cur = ids[0], mo = null;
+  try { var saved = localStorage.getItem(KEY); if (saved === NONE || (saved && MiitobowMotion.items[saved])) cur = saved; } catch (e) {}
   function isDark() { var m = (getComputedStyle(document.documentElement).getPropertyValue("--bg") || "").trim(); var h = m.replace("#", ""); if (h.length === 6) { var v = parseInt(h, 16); return ((v >> 16) * 0.3 + ((v >> 8) & 255) * 0.59 + (v & 255) * 0.11) < 90; } return matchMedia("(prefers-color-scheme: dark)").matches; }
-  var btn = document.getElementById("bg-btn");
-  function label() { if (btn) btn.textContent = "🎨 背景をかえる（" + MiitobowMotion.items[cur].name + "）"; }
-  function run() { if (mo) mo.stop(); mo = MiitobowMotion.start(cur, { palette: isDark() ? DARK : LIGHT, period: 28 }); label(); }
+  var btn = document.getElementById("bg-btn"), picker = document.getElementById("bg-picker"), grid = document.getElementById("bgp-grid"), items = [];
+  function nameOf(id) { return id === NONE ? "なし" : MiitobowMotion.items[id].name; }
+  function label() { if (btn) btn.textContent = "🎨 背景をかえる（" + nameOf(cur) + "）"; }
+  function marks() { items.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-id") === cur ? "true" : "false"); }); }
+  function run() { if (mo) { mo.stop(); mo = null; } if (cur !== NONE) mo = MiitobowMotion.start(cur, { palette: isDark() ? DARK : LIGHT, period: 28 }); label(); marks(); }
+  function choose(id) { cur = id; try { localStorage.setItem(KEY, cur); } catch (e) {} run(); }
+  function build() {
+    grid.textContent = ""; items = [];
+    var tp = isDark() ? TD : TL;
+    [NONE].concat(ids).forEach(function (id) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "bgp-item"; b.setAttribute("data-id", id);
+      var t = document.createElement("div"); t.className = "bgp-thumb" + (id === NONE ? " none" : "");
+      var n = document.createElement("div"); n.className = "bgp-name"; n.textContent = nameOf(id);
+      b.appendChild(t); b.appendChild(n); grid.appendChild(b); items.push(b);
+      if (id === NONE) t.textContent = "背景なし";
+      b.addEventListener("click", function () { choose(id); });
+    });
+    // 見本は、並べたあと（幅が決まってから）描く
+    items.forEach(function (b) { var id = b.getAttribute("data-id"); if (id !== NONE) MiitobowMotion.thumb(id, b.querySelector(".bgp-thumb"), { palette: tp }); });
+    marks();
+  }
+  function openPicker() { var m = document.getElementById("top-menu"); if (m) m.hidden = true; picker.hidden = false; build(); var sel = grid.querySelector('[aria-pressed="true"]'); if (sel) { sel.focus(); sel.scrollIntoView({ block: "nearest" }); } }
+  function closePicker() { picker.hidden = true; if (btn && btn.offsetParent) btn.focus(); }
+  picker.addEventListener("click", function (e) { if (e.target === picker) closePicker(); });
+  document.getElementById("bgp-close").addEventListener("click", closePicker);
+  picker.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); closePicker(); } });
+  if (btn) btn.addEventListener("click", openPicker);
   run();
-  function sync() { if (mo) mo.setPalette(isDark() ? DARK : LIGHT); }
+  function sync() { if (mo) mo.setPalette(isDark() ? DARK : LIGHT); if (!picker.hidden) build(); }
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync);
   new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  if (btn) btn.addEventListener("click", function () { cur = ids[(ids.indexOf(cur) + 1) % ids.length]; try { localStorage.setItem(KEY, cur); } catch (e) {} run(); });
 });
 </script>
 </body>
