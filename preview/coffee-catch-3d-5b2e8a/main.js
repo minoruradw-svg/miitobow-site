@@ -132,6 +132,8 @@ function tone(f=650){if(!sound||!audio||performance.now()-lastTone<100)return;la
 /* ---- 全量キャッチ限定：部長が飲む演出（画像3枚＋光・ゆれ・音） ---- */
 const DRINK_IMGS=['drink1.jpg','drink2.jpg','drink3.jpg'];DRINK_IMGS.forEach(src=>{const i=new Image();i.src=src;});
 const drink={on:false,done:false,t:0,phase:-1,gulp:0};
+/* 合格ライン：8割（300mlのうち240ml）以上キャッチ＝こぼし60ml以内（粒の数では120）。100%は厳しいため。 */
+const CLEAR_DROPS=120;const cleared=()=>game.spilled<=CLEAR_DROPS;
 const DRINK_LEN=6.2;
 function startDrink(){drink.on=true;drink.t=0;drink.phase=-1;drink.gulp=0;$('drink').hidden=false;$('dk-word').textContent='';$('dk-sub').textContent='';}
 function endDrink(){drink.on=false;drink.done=true;$('drink').hidden=true;$('dk-img').className='';}
@@ -158,7 +160,8 @@ const dialogue={
  spill:['部長|それ、来週のボーナスだぞ。','係員|すみません、床に…','部長|こぼれた分は議事録に残そう。','係員|すみません、床のほうが待遇いいです。'],
  sea:['係員|床が海に。通勤は船ですか。','部長|これが社内の流動性だ。','係員|書類だけは沈まないんですね。'],
  ending:['部長|お前なんでこぼしてるんだ！','係員|すみません！','係員|すみません…来期は一滴も…'],
- perfect:['部長|一滴もない！握手をしよう。','係員|拍手より、椅子を片づけましょう。']
+ perfect:['部長|一滴もない！握手をしよう。','係員|拍手より、椅子を片づけましょう。'],
+ good:['部長|だいたい合格だ。握手をしよう。','係員|床が少し、飲みました。']
 };
 const startLines=[dialogue.start,['部長|座れば回れる。回れば注げる。','係員|論理が回ってます。','部長|ぐるぐるは、成長だ。'],['部長|撃つぞ。','係員|注いでください。','部長|これは連射型の福利厚生だ。']];
 let dialogueAt=-10,dialogueStage=-1,dialogueCaught=0,dialogueSpilled=0,dialogueSea=0,lineNumber=0;
@@ -168,7 +171,7 @@ function resetDialogue(){endCount=0;dialogueStage=-1;dialogueCaught=0;dialogueSp
 function subtitles(){
  if(game.state==='title'||game.state==='result')return;
  if(ambient-dialogueAt<3.1)return;
- if(game.state==='ending'){say(game.spilled?'ending':'perfect');return;}
+ if(game.state==='ending'){say(cleared()?(game.spilled?'good':'perfect'):'ending');return;}
  let kind=['calm','work','wild','last'][game.stage];
  if(dialogueStage===game.stage){if(game.spilled-dialogueSea>=100){kind='sea';dialogueSea=game.spilled;}else if(game.caught-dialogueCaught>=8)kind='catch';else if(game.spilled-dialogueSpilled>=25)kind='spill';}
  dialogueStage=game.stage;dialogueCaught=game.caught;dialogueSpilled=game.spilled;say(kind);
@@ -181,7 +184,7 @@ rod(greeting,[-.55,0,0],[0,.1,0],.12,'#435952');rod(greeting,[.55,0,0],[0,.1,0],
 const stars=Array.from({length:9},(_,i)=>{const shape=new THREE.Shape();for(let j=0;j<10;j++){const a=j*Math.PI/5,r=j%2?.09:.21;const x=Math.sin(a)*r,y=Math.cos(a)*r;j?shape.lineTo(x,y):shape.moveTo(x,y);}shape.closePath();const star=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshBasicMaterial({color:0xffd268,side:THREE.DoubleSide}));scene.add(star);return star;});
 let impactPlayed=false;
 function endingVisual(){
- const active=game.state==='ending'||game.state==='result',e=game.endingTime,spilled=game.spilled>0;
+ const active=game.state==='ending'||game.state==='result',e=game.endingTime,spilled=!cleared();
  endingBoss.visible=active;boss.visible=!active;pot.visible=!active;greeting.visible=active&&!spilled&&e>=3;
  receiver.rotation.set(0,0,0);punchArm.visible=active&&spilled&&e>=2.7&&e<3.5;clapHands.visible=active&&!spilled&&e>=4;clapHands.scale.x=.35+Math.abs(Math.sin(e*10));punchArm.scale.x=.4+Math.sin(clamp((e-2.7)/.6,0,1)*Math.PI)*1.1;$('impact').hidden=true;
  stars.forEach(star=>star.visible=false);
@@ -200,11 +203,11 @@ function endingVisual(){
 function mission(){
  const start=game.state==='countdown',end=game.state==='ending'&&game.endingTime>=4.5;
  $('mission').hidden=!start&&!end;
- $('mission').dataset.kind=end&&game.spilled?'failed':'clear';
+ $('mission').dataset.kind=end&&!cleared()?'failed':'clear';
  $('mission-label').textContent=start?`業務指令 0${game.pattern+1} / ${PATTERNS[game.pattern].name}`:'本日の業務、終了';
- $('mission-title').textContent=start?'コーヒーをうけとれ':game.spilled?'始末書、確定。':'一滴も、逃さず。';
+ $('mission-title').textContent=start?'コーヒーをうけとれ':!cleared()?'始末書、確定。':game.spilled?'ほぼ、逃さず。':'一滴も、逃さず。';
  $('mission-next').hidden=!(game.state==='ending'&&game.waiting);
- $('mission-note').textContent=start?'30秒。300ml。床には飲ませるな。':game.spilled?'注いだ責任は、問われない。':'ミッション達成 / 全量キャッチ';
+ $('mission-note').textContent=start?'30秒。300ml。床には飲ませるな。':!cleared()?'注いだ責任は、問われない。':game.spilled?'ミッション達成 / 8割キャッチ':'ミッション達成 / 全量キャッチ';
 }
 function proceed(){if(game.state==='ending'&&game.waiting){game.waiting=false;game.state='result';syncScreen();}}
 for(const ev of ['pointerdown','click','touchend'])$('mission-next').addEventListener(ev,e=>{e.stopPropagation();proceed();});
@@ -258,7 +261,7 @@ function update(dt){
       // Directions follow the camera's projected floor axes.
       game.target.x=clamp(game.target.x+(dx*.987+dz*.16)/len*dt*4.5,-3,3);game.target.z=clamp(game.target.z+(-dx*.16+dz*.987)/len*dt*4.5,-1.8,2.8);
       game.step(dt);
-    }else if(game.state==='ending'){if(game.endingTime===0)say(game.spilled?'ending':'perfect');if(!game.spilled&&!drink.done&&!drink.on&&game.endingTime>=4.2)startDrink();if(drink.on)drinkTick(dt);else game.step(dt);}
+    }else if(game.state==='ending'){if(game.endingTime===0)say(cleared()?(game.spilled?'good':'perfect'):'ending');if(cleared()&&!drink.done&&!drink.on&&game.endingTime>=4.2)startDrink();if(drink.on)drinkTick(dt);else game.step(dt);}
   }
   syncScreen();const t=ambient;const motion=choreography(game.time,game.pattern);bossRig.rotation.y=game.state==='title'?0:motion.turn;pot.rotation.z=game.state==='title'?0:motion.swing;
   if(game.state==='title'){receiver.position.set(Math.sin(t*.5)*.6,0,1.4);tower.position.set(-.7,0,-.8);tower.rotation.z=Math.sin(t)*.015;}
