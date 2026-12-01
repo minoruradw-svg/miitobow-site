@@ -129,6 +129,24 @@ const dropMesh=new THREE.InstancedMesh(new THREE.CylinderGeometry(.045,.055,1,6)
 const dummy=new THREE.Object3D(),up=new THREE.Vector3(0,1,0),v=new THREE.Vector3(),mid=new THREE.Vector3();
 const ripples=Array.from({length:24},()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.12,.15,16),new THREE.MeshBasicMaterial({color:'#d5a56b',transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;scene.add(m);return{m,age:9};});let rippleCursor=0;
 function tone(f=650){if(!sound||!audio||performance.now()-lastTone<100)return;lastTone=performance.now();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.65,audio.currentTime+.08);g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.13);}
+/* ---- 全量キャッチ限定：部長が飲む演出（画像3枚＋光・ゆれ・音） ---- */
+const DRINK_IMGS=['drink1.jpg','drink2.jpg','drink3.jpg'];DRINK_IMGS.forEach(src=>{const i=new Image();i.src=src;});
+const drink={on:false,done:false,t:0,phase:-1,gulp:0};
+const DRINK_LEN=6.2;
+function startDrink(){drink.on=true;drink.t=0;drink.phase=-1;drink.gulp=0;$('drink').hidden=false;$('dk-word').textContent='';$('dk-sub').textContent='';}
+function endDrink(){drink.on=false;drink.done=true;$('drink').hidden=true;$('dk-img').className='';}
+function chime(){if(!sound||!audio)return;[523,659,784,1047].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t0=audio.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.06,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+.7);o.connect(g).connect(audio.destination);o.start(t0);o.stop(t0+.72);});}
+function drinkTick(dt){
+  drink.t+=dt;const t=drink.t,img=$('dk-img');
+  const ph=t<1.8?0:t<4.0?1:2;
+  if(ph!==drink.phase){drink.phase=ph;img.src=DRINK_IMGS[ph];img.className='show s'+(ph+1);
+    if(ph===0){$('dk-word').textContent='…';$('dk-sub').textContent='部長｜…。';}
+    if(ph===1){$('dk-sub').textContent='';$('dk-word').textContent='ごくっ';}
+    if(ph===2){$('dk-word').textContent='ぷはーっ！';$('dk-word').classList.remove('bump');void $('dk-word').offsetWidth;$('dk-word').classList.add('bump');const f=$('dk-flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');$('dk-sub').textContent='部長｜…うまい。';chime();}}
+  if(ph===1){const n=Math.floor((t-1.8)/.55);if(n>drink.gulp){drink.gulp=n;tone(180+n*25);const w=$('dk-word');w.textContent='ごくっ'+(n>1?' ごくっ':'')+(n>2?' ごくっ':'');w.classList.remove('bump');void w.offsetWidth;w.classList.add('bump');}}
+  if(t>=DRINK_LEN)endDrink();
+}
+$('drink').addEventListener('pointerdown',e=>{e.stopPropagation();if(drink.on&&drink.t>1)endDrink();});
 function unlock(){try{audio??=new(window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});}catch{sound=false;}}
 const dialogue={
  start:['部長|君のマグに、社運を託した。','係員|部長、その高さは必要ですか。','部長|目線を上げろ。椅子も上げろ。'],
@@ -200,7 +218,7 @@ new ResizeObserver(resize).observe($('world'));
 function syncScreen(){const screen=game.state==='title'?'title':game.state==='result'?'result':'game';if(lastScreen===screen)return;lastScreen=screen;$('app').dataset.screen=screen;for(const id of ['title','playing','result'])$(id).hidden=id!==(screen==='game'?'playing':screen);if(screen==='result')showResult();resize();}
 function selectPattern(i){pat=clamp(i|0,0,2);best=bests[pat];try{localStorage.setItem('coffee3d-pattern',JSON.stringify(pat));}catch{}document.querySelectorAll('#patterns button').forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.p===pat)));$('best').textContent=`${best} ml`;}
 document.querySelectorAll('#patterns button').forEach(b=>b.addEventListener('click',()=>selectPattern(+b.dataset.p)));selectPattern(pat);
-function start(){drag=null;game.pattern=pat;dialogue.start=startLines[pat];poolRc=0;poolSeen=false;poolTx=0;poolTz=.8;poolCx=0;poolCz=.8;unlock();keys.clear();pointerId=null;paused=false;game.reset();resetDialogue();impactPlayed=false;callbacks();for(const r of ripples)r.age=9;$('paused').hidden=true;syncScreen();}
+function start(){drag=null;drink.on=false;drink.done=false;$('drink').hidden=true;game.pattern=pat;dialogue.start=startLines[pat];poolRc=0;poolSeen=false;poolTx=0;poolTz=.8;poolCx=0;poolCz=.8;unlock();keys.clear();pointerId=null;paused=false;game.reset();resetDialogue();impactPlayed=false;callbacks();for(const r of ripples)r.age=9;$('paused').hidden=true;syncScreen();}
 function home(){game.state='title';paused=false;keys.clear();$('paused').hidden=true;$('countdown').hidden=true;$('best').textContent=`${best} ml`;syncScreen();}
 function pause(value){if(!['countdown','play','drain','ending'].includes(game.state))return;paused=value;keys.clear();$('paused').hidden=!value;}
 let shareText='';
@@ -240,7 +258,7 @@ function update(dt){
       // Directions follow the camera's projected floor axes.
       game.target.x=clamp(game.target.x+(dx*.987+dz*.16)/len*dt*4.5,-3,3);game.target.z=clamp(game.target.z+(-dx*.16+dz*.987)/len*dt*4.5,-1.8,2.8);
       game.step(dt);
-    }else if(game.state==='ending'){if(game.endingTime===0)say(game.spilled?'ending':'perfect');game.step(dt);}
+    }else if(game.state==='ending'){if(game.endingTime===0)say(game.spilled?'ending':'perfect');if(!game.spilled&&!drink.done&&!drink.on&&game.endingTime>=4.2)startDrink();if(drink.on)drinkTick(dt);else game.step(dt);}
   }
   syncScreen();const t=ambient;const motion=choreography(game.time,game.pattern);bossRig.rotation.y=game.state==='title'?0:motion.turn;pot.rotation.z=game.state==='title'?0:motion.swing;
   if(game.state==='title'){receiver.position.set(Math.sin(t*.5)*.6,0,1.4);tower.position.set(-.7,0,-.8);tower.rotation.z=Math.sin(t)*.015;}
