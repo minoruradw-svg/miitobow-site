@@ -64,7 +64,7 @@
 #drink[hidden]{display:none}
 .dk-rays{position:absolute;left:50%;top:46%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(from 0deg,rgba(255,236,170,.34) 0 7deg,rgba(255,236,170,0) 7deg 16deg);animation:dkspin 14s linear infinite;-webkit-mask-image:radial-gradient(circle,#000 0,transparent 42%);mask-image:radial-gradient(circle,#000 0,transparent 42%)}
 @keyframes dkspin{to{transform:rotate(360deg)}}
-#dk-img{position:absolute;left:50%;top:46%;height:min(96%,100vw);aspect-ratio:1;transform:translate(-50%,-50%);object-fit:cover;border-radius:14px;box-shadow:0 18px 60px rgba(40,18,4,.55);opacity:0;will-change:transform}
+#dk-img{position:absolute;left:50%;top:56%;height:min(82%,100vw);aspect-ratio:1;transform:translate(-50%,-50%);object-fit:cover;border-radius:14px;box-shadow:0 18px 60px rgba(40,18,4,.55);opacity:0;will-change:transform}
 #dk-img.show{opacity:1}
 #dk-img.s1{animation:dkzoom 2.2s ease-out forwards}
 #dk-img.s2{animation:dkshake .22s linear infinite}
@@ -75,7 +75,7 @@
 #dk-flash{position:absolute;inset:0;background:#fff7d8;opacity:0;pointer-events:none}
 #dk-flash.go{animation:dkflash .6s ease-out}
 @keyframes dkflash{0%{opacity:.95}100%{opacity:0}}
-#dk-word{position:absolute;left:50%;top:10%;padding:6px 44px;background:linear-gradient(90deg,transparent,rgba(44,26,11,.72) 22%,rgba(44,26,11,.72) 78%,transparent);transform:translateX(-50%);font-weight:900;font-size:clamp(34px,8vw,88px);letter-spacing:.06em;white-space:nowrap;color:#fff2c4;text-shadow:3px 4px #5a3412,0 0 24px rgba(255,214,102,.9);pointer-events:none}
+#dk-word{position:absolute;left:50%;top:6%;padding:6px 44px;background:linear-gradient(90deg,transparent,rgba(44,26,11,.72) 22%,rgba(44,26,11,.72) 78%,transparent);transform:translateX(-50%);font-weight:900;font-size:clamp(34px,8vw,88px);letter-spacing:.06em;white-space:nowrap;color:#fff2c4;text-shadow:3px 4px #5a3412,0 0 24px rgba(255,214,102,.9);pointer-events:none}
 #dk-word.bump{animation:dkbump .26s ease-out}
 @keyframes dkbump{0%{transform:translateX(-50%) scale(1.35) rotate(-3deg)}100%{transform:translateX(-50%) scale(1) rotate(0)}}
 #dk-sub{position:absolute;left:5%;right:5%;bottom:calc(env(safe-area-inset-bottom) + 7%);text-align:center;font-weight:900;font-size:clamp(18px,3.6vw,30px);color:#fff6df;text-shadow:2px 3px #2c1a0b;background:linear-gradient(90deg,transparent,#2c1a0bcc,transparent);padding:10px 0;pointer-events:none}
