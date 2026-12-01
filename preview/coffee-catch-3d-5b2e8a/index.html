@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#eae6da">
+  <title>そそいで！コーヒーキャッチ 3D</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="app" data-screen="title">
+    <aside id="panel">
+      <header><span class="brand-mark">珈</span><div>総務部 コーヒー係<small>OFFICE COFFEE / 3D</small></div><button id="sound" class="icon" aria-label="効果音を切り替える" aria-pressed="false">音 OFF</button></header>
+      <section id="title" class="panel-content">
+        <span class="eyebrow">業務連絡　No. 030</span>
+        <h1>そそいで！<br>コーヒー<br>キャッチ<span class="badge">3D</span></h1>
+        <p class="lead">その一杯に、<br>会社の床がかかっている。</p>
+        <p class="description">上司は椅子の上。あなたはその下。<br>高すぎるコーヒーを、マグでうけとめよう。</p>
+        <div id="patterns" class="patterns" role="radiogroup" aria-label="注ぎ方のパターン"><button type="button" data-p="0" role="radio"><b>① タワー</b><small>ふらふら→暴走</small></button><button type="button" data-p="1" role="radio"><b>② ぐるぐる</b><small>円を描いて注ぐ</small></button><button type="button" data-p="2" role="radio"><b>③ 連射</b><small>ドドドッと撃つ</small></button></div>
+        <button id="start" class="primary">うけとる <span>→</span></button>
+        <div class="meta">30びょう / 300ml / 会社は水びたし</div>
+        <div class="record">最高のしごと <strong id="best">0 ml</strong></div>
+      </section>
+      <section id="playing" class="panel-content" hidden>
+        <span class="eyebrow">ただいま コーヒー業務中</span>
+        <div class="score"><b id="score">0</b><span> / 300 ml</span></div>
+        <div class="time-row"><span id="phase">ならし</span><strong>あと <b id="time">30</b> 秒</strong></div>
+        <div class="meter"><i id="timebar"></i></div>
+        <p id="wind">エアコン：おだやか</p>
+        <div class="sea-stat">ゆかの飲みっぷり <strong id="spill">0 ml</strong><small id="depth">海面 +0.0 cm</small></div>
+        <p class="memo">業務のコツ<br><b>いま落ちている流れの、<br>少し先で待つ。</b></p>
+        <button id="pause" class="secondary">一時停止</button>
+      </section>
+      <section id="result" class="panel-content" hidden aria-live="polite">
+        <span class="eyebrow">本日の業務報告</span>
+        <h2 id="rank"></h2>
+        <div class="score"><b id="result-score">0</b><span> ml</span></div>
+        <p id="result-detail" class="result-detail"></p>
+        <div id="result-best" class="record"></div>
+        <button id="again" class="primary">もう一回 <span>↻</span></button>
+        <div class="button-row"><button id="share" class="secondary">結果をコピー</button><button id="home" class="secondary">タイトル</button></div>
+        <p id="copy-status" role="status"></p>
+      </section>
+      <footer><span class="key">W A S D</span> / 矢印キーで移動<br>マウス移動・画面ドラッグでも OK</footer>
+    </aside>
+    <section id="world" aria-label="コーヒーで浸水する3Dオフィス">
+      <canvas id="scene" aria-label="コーヒーキャッチのゲーム画面"></canvas>
+      <div class="scene-top"><span class="live-dot"></span> 第三会議室 <span class="floor">7F / COFFEE DIVISION</span></div>
+      <div id="caption"><small id="speaker">部長</small><span id="dialogue">これは、福利厚生です。</span></div>
+      <div id="mission" hidden><small id="mission-label"></small><strong id="mission-title"></strong><span id="mission-note"></span><button id="mission-next" type="button" hidden>結果を見る →</button></div>
+      <div id="impact" hidden>ぺちん</div>
+      <div class="scene-bottom"><span>落下地点のガイドはありません。</span><b>こぼしても、定時。</b></div>
+      <div id="countdown" hidden><b>3</b><span>マグをうごかして、うけとめて！</span></div>
+      <div id="paused" hidden><h2>ひとやすみ。</h2><p>コーヒーも空中で待っています。</p><button id="resume" class="primary">つづける →</button><button id="quit" class="secondary">タイトルへ</button></div>
+      <div id="fatal" hidden>3Dを起動できませんでした。WebGL対応ブラウザで開いてください。</div>
+    </section>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
