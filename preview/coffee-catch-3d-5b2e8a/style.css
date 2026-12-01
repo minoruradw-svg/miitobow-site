@@ -37,3 +37,6 @@
 .patterns button b{display:block;font-size:12.5px}.patterns button small{display:block;font-size:10px;opacity:.75;margin-top:2px}
 .patterns button[aria-checked="true"]{background:#e9674a;color:#fff;border-color:#a93d27;box-shadow:0 3px 0 #a93d27}
 .patterns button:active{transform:translateY(2px)}
+
+#app[data-screen="result"] #result .share-row button{flex:1;background:#fff6df;color:#24352f;font-weight:900;border-radius:12px;padding:12px 6px;box-shadow:0 3px 0 #8c6d2f}
+#app[data-screen="result"] #result .share-row button:active{transform:translateY(2px);box-shadow:0 1px 0 #8c6d2f}

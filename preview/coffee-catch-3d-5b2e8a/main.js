@@ -204,8 +204,14 @@ function start(){game.pattern=pat;dialogue.start=startLines[pat];poolRc=0;poolSe
 function home(){game.state='title';paused=false;keys.clear();$('paused').hidden=true;$('countdown').hidden=true;$('best').textContent=`${best} ml`;syncScreen();}
 function pause(value){if(!['countdown','play','drain','ending'].includes(game.state))return;paused=value;keys.clear();$('paused').hidden=!value;}
 let shareText='';
+const PUBLIC_URL='https://miitobow.com/preview/coffee-catch-3d-5b2e8a/';
+const gameUrl=()=>/(^|\.)miitobow\.com$/.test(location.hostname)?location.origin+location.pathname:PUBLIC_URL;
+function openShare(kind){const url=gameUrl();let target;if(kind==='x')target='https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(url);else target='https://www.threads.net/intent/post?text='+encodeURIComponent(shareText+'\n'+url);const w=window.open(target,'_blank');if(w){try{w.opener=null;}catch{}}else{const a=document.createElement('a');a.href=target;a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove();}}
+$('share-x').onclick=()=>openShare('x');$('share-threads').onclick=()=>openShare('threads');
 function showResult(){const {ml,spill,seaCm}=game.getScore();const rank=ranks.filter(([n])=>ml>=n).at(-1)[1];const bi=game.pattern|0;const isBest=ml>bests[bi];bests[bi]=Math.max(bests[bi],ml);best=bests[bi];$('share-fallback')?.remove();try{localStorage.setItem(bestKey(bi),JSON.stringify(best));}catch{}
-  $('rank').textContent=rank;$('result-score').textContent=ml;$('result-detail').textContent=`ゆかが ${spill}ml 飲みました。\n海が ${seaCm.toFixed(1)}cm 上がりました。`;$('result-best').textContent=`${isBest?'最高のしごと、更新！':'最高のしごと'}　${best} ml`;$('copy-status').textContent='';shareText=`そそいで！コーヒーキャッチ 3D：${ml}ml！「${rank}」ゆかが${spill}ml飲みました。 #コーヒーキャッチ`;tone(430);
+  $('rank').textContent=rank;$('result-score').textContent=ml;$('result-detail').textContent=`ゆかが ${spill}ml 飲みました。\n海が ${seaCm.toFixed(1)}cm 上がりました。`;$('result-best').textContent=`${isBest?'最高のしごと、更新！':'最高のしごと'}　${best} ml`;$('copy-status').textContent='';shareText=`そそいで！コーヒーキャッチ 3D（${PATTERNS[game.pattern|0].name}）で ${ml}ml 入った！
+称号は ${rank}。ゆかが ${spill}ml のみました。
+#コーヒーキャッチ`;tone(430);
 }
 $('start').onclick=start;$('again').onclick=start;$('home').onclick=home;$('quit').onclick=home;$('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
 $('sound').onclick=()=>{sound=!sound;unlock();$('sound').textContent=sound?'音 ON':'音 OFF';$('sound').setAttribute('aria-pressed',String(sound));if(sound)tone(700);};
