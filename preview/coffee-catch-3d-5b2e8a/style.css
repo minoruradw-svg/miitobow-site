@@ -40,3 +40,21 @@
 
 #app[data-screen="result"] #result .share-row button{flex:1;background:#fff6df;color:#24352f;font-weight:900;border-radius:12px;padding:12px 6px;box-shadow:0 3px 0 #8c6d2f}
 #app[data-screen="result"] #result .share-row button:active{transform:translateY(2px);box-shadow:0 1px 0 #8c6d2f}
+
+/* --- スマホ操作の補助（スマホだけ表示）／ 上下の文字がタッチを邪魔しない --- */
+.scene-top,.scene-bottom{pointer-events:none}
+#thumb-hint{display:none}
+@media(max-width:700px){
+  #thumb-hint{display:flex;position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 44px);transform:translateX(-50%);width:66%;height:74px;align-items:center;justify-content:center;border:2px dashed rgba(255,246,223,.85);border-radius:20px;background:rgba(36,53,47,.28);color:#fff6df;font-weight:900;font-size:15px;letter-spacing:.12em;text-shadow:1px 2px #24352f;pointer-events:none;z-index:4;animation:thint 1.6s ease-in-out infinite}
+  #thumb-hint[hidden]{display:none}
+  #app[data-screen="game"] #caption{bottom:calc(env(safe-area-inset-bottom) + 128px)}
+  .gauge,.pat-line{display:none}
+}
+@keyframes thint{0%,100%{opacity:.7}50%{opacity:1}}
+/* --- PC：左パネルの余白に、パターン名と「海の高さ」メーター --- */
+.pat-line{margin:14px 0 4px;padding:8px 12px;border:1px solid #cfc7b3;border-radius:10px;background:#fbf8ef;font-size:12px;font-weight:800;color:#3c5249;letter-spacing:.04em}
+.gauge{margin:16px 0 8px;padding:12px 14px 10px;border:1px solid #cfc7b3;border-radius:12px;background:#fbf8ef;box-shadow:0 3px 0 #e3dcc8}
+.gauge span{display:block;font-size:11px;letter-spacing:.14em;color:#6a766f;font-weight:800;margin-bottom:8px}
+.sea-meter{height:12px;border-radius:99px;background:#e6dfcc;overflow:hidden;box-shadow:inset 0 1px 2px rgba(80,60,30,.18)}
+.sea-meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#b07a46,#714829);transition:width .25s}
+.gauge small{display:block;margin-top:7px;font-size:11px;color:#7a6a58}
