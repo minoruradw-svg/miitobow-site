@@ -125,6 +125,13 @@
     padding: 0; border-bottom: 1px solid var(--border); padding-bottom: 8px;
   }
   .composer #new-title::placeholder { color: var(--ink-faint); font-weight: 700; }
+  .composer #new-url {
+    border: none; outline: none; background: transparent; color: var(--ink);
+    font-family: inherit; font-size: 16px; line-height: 1.5; padding: 0 0 8px; border-bottom: 1px solid var(--border);
+  }
+  .composer #new-url::placeholder { color: var(--ink-faint); }
+  .post-url { font-size: 0.9rem; line-height: 1.5; word-break: break-all; }
+  .post-url a { color: var(--accent-dark); text-decoration: underline; }
   .post-title { font-size: 1.05rem; font-weight: 700; color: var(--ink); }
   .composer-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
   .hint { font-size: 0.76rem; color: var(--ink-faint); margin-right: auto; }
@@ -759,6 +766,7 @@
     <div class="composer-head"><span id="composer-head-text">新しい投稿</span><button class="composer-close" id="composer-close" type="button" aria-label="閉じる">✕</button></div>
     <input type="text" id="new-title" placeholder="題名（任意）" aria-label="題名" maxlength="200">
     <textarea id="new-text" placeholder="ここに書いて投稿…" aria-label="本文"></textarea>
+    <input type="url" id="new-url" placeholder="URL（任意）" aria-label="URL" maxlength="2000" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="composer-tools">
       <input type="file" id="image-input" accept="image/*" multiple hidden>
       <button class="image-pick-btn" id="image-pick-btn" type="button">📷 画像を選ぶ（複数可）</button>
@@ -1052,6 +1060,7 @@
   var countEl = document.getElementById("count");
   var refreshBtn = document.getElementById("refresh-btn");
   var newTitle = document.getElementById("new-title");
+  var newUrl = document.getElementById("new-url");
   var newText = document.getElementById("new-text");
   var postBtn = document.getElementById("post-btn");
   var hint = document.getElementById("composer-hint");
@@ -2652,6 +2661,18 @@
       }
     }
 
+    if (data.url) {
+      var urlEl = document.createElement("div");
+      urlEl.className = "post-url";
+      var ua = document.createElement("a");
+      ua.href = data.url;
+      ua.target = "_blank";
+      ua.rel = "noopener noreferrer";
+      ua.textContent = "🔗 " + data.url;
+      urlEl.appendChild(ua);
+      body.appendChild(urlEl);
+    }
+
     var postCategories = postCats(data);
     if (postCategories.length) {
       var catRow = document.createElement("div");
@@ -3108,7 +3129,7 @@
   function postSig(p) {
     var cats = Array.isArray(p.categories) ? p.categories.join(",") : "";
     var t = p.text || "";
-    return p.id + ":" + (p.title || "") + ":" + t.length + ":" + t.slice(0, 12) + ":" + t.slice(-12) + ":" + cats + ":" + imageCount(p) + ":" + (p.video ? 1 : 0) + ":" + (p.parentId || "") + ":" + (p.hidden ? (revealed[p.id] ? "r" : "h") : "");
+    return p.id + ":" + (p.title || "") + ":" + t.length + ":" + t.slice(0, 12) + ":" + t.slice(-12) + ":" + cats + ":" + imageCount(p) + ":" + (p.video ? 1 : 0) + ":" + (p.parentId || "") + ":" + (p.url || "") + ":" + (p.hidden ? (revealed[p.id] ? "r" : "h") : "");
   }
   // 30秒ごとの自動更新で、中身が変わっていなければ描き直さない（ひらいた投稿・選択・スクロールを保つ）
   function refreshList(force) {
@@ -3377,7 +3398,8 @@
     var text = newText.value.trim();
     var images = pendingImages.slice();
     var video = pendingVideo;
-    if (!text && !images.length && !video && !title) return;
+    if (!text && !images.length && !video && !title && !newUrl.value.trim()) return;
+    if (urlOrNull(newUrl.value) === false) { hint.textContent = URL_ERR; return; }
     var warn = retentionWarning(images.length, !!video);
     if (warn) {
       confirmDialog(warn, "投稿する", true).then(function (ok) { if (ok) sendPost(title, text, images, video); });
@@ -3391,10 +3413,13 @@
     var categories = selectedCategoryIds.slice();
     var body = { text: text };
     if (title) body.title = title;
+    var urlVal = urlOrNull(newUrl.value);
+    if (urlVal) body.url = urlVal;
     if (replyToId) body.parentId = replyToId;
     if (images.length) body.images = images;
     if (video) body.video = video;
-    if (categories.length) body.categories = categories;
+    // 続きは、親から引き継いだカテゴリー（ユーザーが外したものは除く）を必ず送る。空でも送る＝「全部外した」を保つ
+    if (categories.length || replyToId) body.categories = categories;
     fetch("/api/board", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Board-Pin": currentPin },
@@ -3413,6 +3438,8 @@
         refreshList(true);
         newTitle.value = "";
         newText.value = "";
+        newUrl.value = "";
+        replyCatStash = [];
         pendingImages = [];
         renderImagePreview();
         pendingVideo = null;
@@ -3436,9 +3463,10 @@
   function startEdit(data) {
     if (!canEdit()) return;
     editingId = data.id;
-    draftStash = { title: newTitle.value, text: newText.value };
+    draftStash = { title: newTitle.value, text: newText.value, url: newUrl.value };
     newTitle.value = data.title || "";
     newText.value = data.text || "";
+    newUrl.value = data.url || "";
     composerModal.classList.add("editing");
     document.getElementById("composer-head-text").textContent = "投稿を編集";
     postBtn.textContent = "保存";
@@ -3449,11 +3477,27 @@
   }
   // 「続きを書く」：親（大元）の投稿にひも付けて投稿する。題名は空でもよい
   var replyToId = null;
+  var replyCatStash = [];
+  var URL_ERR = "URLは http:// か https:// で始まる形で入れてください";
+  // 空→null／正しい形→整えたURL／正しくない→false。「example.com/..」のように頭が無い時は https:// を足す
+  function urlOrNull(v) {
+    v = String(v || "").trim();
+    if (!v) return null;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = "https://" + v;
+    if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(v) || v.length > 2000) return false;
+    return v;
+  }
   function startReply(data) {
     if (editingId !== null) return;
     var rootId = data.parentId && postById(data.parentId) ? data.parentId : data.id;
     var root = postById(rootId) || data;
     replyToId = rootId;
+    // 前の投稿のカテゴリーを引き継いで出す（ユーザーは×で外せる）。書きかけの選択は、閉じたら元に戻す
+    replyCatStash = selectedCategoryIds.slice();
+    selectedCategoryIds = (Array.isArray(root.categories) ? root.categories : []).filter(function (c) {
+      return c !== "image" && c !== "video" && !deletedCats[c];
+    });
+    renderSelectedChips();
     var t = displayTitle(root);
     if (t.length > 11) t = t.slice(0, 11) + "…";
     document.getElementById("composer-head-text").textContent = "続き：" + t;
@@ -3463,6 +3507,9 @@
   function endReplyMode() {
     if (replyToId === null) return;
     replyToId = null;
+    selectedCategoryIds = (replyCatStash || []).slice();
+    replyCatStash = [];
+    renderSelectedChips();
     if (editingId === null) document.getElementById("composer-head-text").textContent = "新しい投稿";
   }
   function endEditMode() {
@@ -3471,28 +3518,30 @@
     composerModal.classList.remove("editing");
     document.getElementById("composer-head-text").textContent = "新しい投稿";
     postBtn.textContent = "投稿";
-    if (draftStash) { newTitle.value = draftStash.title; newText.value = draftStash.text; draftStash = null; }
+    if (draftStash) { newTitle.value = draftStash.title; newText.value = draftStash.text; newUrl.value = draftStash.url || ""; draftStash = null; }
   }
   function sendEdit() {
     var id = editingId;
     var title = newTitle.value.trim(), text = newText.value.trim();
+    var urlVal = urlOrNull(newUrl.value);
+    if (urlVal === false) { hint.textContent = URL_ERR; return; }
     var d = null;
     mergedPosts().forEach(function (p) { if (p.id === id) d = p; });
     if (!d) { closeComposer(); return; }
-    if (!title && !text && !imageCount(d) && !d.video) { hint.textContent = "題名か本文のどちらかは入れてください"; return; }
+    if (!title && !text && !urlVal && !imageCount(d) && !d.video) { hint.textContent = "題名か本文のどちらかは入れてください"; return; }
     postBtn.disabled = true;
     hint.textContent = "";
     fetch("/api/board/" + encodeURIComponent(id), {
       method: "PATCH",
       headers: { "Content-Type": "application/json", "X-Board-Pin": currentPin },
-      body: JSON.stringify({ title: title, text: text }),
+      body: JSON.stringify({ title: title, text: text, url: urlVal || "" }),
     })
       .then(function (res) {
         if (!res.ok) return res.json().catch(function () { return {}; }).then(function (err) { throw new Error(err.message || "保存できませんでした"); });
         return res.json();
       })
       .then(function (updated) {
-        localEdits[id] = Object.assign({}, localEdits[id], { title: updated.title || "", text: updated.text || "", __t: Date.now() });
+        localEdits[id] = Object.assign({}, localEdits[id], { title: updated.title || "", text: updated.text || "", url: updated.url || "", __t: Date.now() });
         closeComposer();
         refreshList(true);
         showToast("保存しました");

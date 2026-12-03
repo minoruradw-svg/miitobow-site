@@ -14,6 +14,15 @@ const MAX_POSTS = 500;
 // 入らないよう上限を設定（KVは1件25MBまで可能だが、そこまでは要らない）。
 const MAX_TEXT_LENGTH = 20000;
 const MAX_TITLE_LENGTH = 200;
+const MAX_URL_LENGTH = 2000;
+// 任意のURL。http/https以外（javascript:など）は受け付けない。空なら「なし」
+function cleanUrl(v) {
+  if (typeof v !== "string") return "";
+  const s = v.trim();
+  if (!s) return "";
+  if (s.length > MAX_URL_LENGTH || !/^https?:\/\/[^\s]+$/i.test(s)) return null;
+  return s;
+}
 // 画像は元画質のままdata URLとして受け取る（リサイズ・圧縮なし）。1枚ずつ個別のKVキーに
 // 保存するので、投稿本体（テキスト+画像ID一覧）のJSONが25MB上限に触れる心配はない。
 const MAX_IMAGE_DATA_LENGTH = 21 * 1024 * 1024;
@@ -188,6 +197,13 @@ export async function onRequestPost({ request, env }) {
       { status: 400, headers: { "content-type": "application/json" } }
     );
   }
+  const url = cleanUrl(body.url);
+  if (url === null) {
+    return new Response(
+      JSON.stringify({ error: "invalid_url", message: "URLは http:// か https:// で始まる形で入れてください" }),
+      { status: 400, headers: { "content-type": "application/json" } }
+    );
+  }
   const rawCategories = Array.isArray(body.categories)
     ? body.categories.filter((c) => typeof c === "string" && c.length && c.length <= 64).slice(0, 20)
     : [];
@@ -226,7 +242,7 @@ export async function onRequestPost({ request, env }) {
       );
     }
   }
-  if ((!text && !rawImages.length && !rawVideo && !title) || text.length > MAX_TEXT_LENGTH) {
+  if ((!text && !rawImages.length && !rawVideo && !title && !url) || text.length > MAX_TEXT_LENGTH) {
     return new Response(
       JSON.stringify({ error: "invalid_text", message: `1件あたり${MAX_TEXT_LENGTH}文字までです（${text.length}文字）` }),
       { status: 400, headers: { "content-type": "application/json" } }
@@ -284,7 +300,10 @@ export async function onRequestPost({ request, env }) {
 
   // 画像を貼った投稿には「画像」カテゴリー(id: image)、動画を貼った投稿には「動画」カテゴリー
   // (id: video)を自動付与する（クライアント側でも自動選択するが、念のためサーバー側でも保証する）。
-  const categories = Array.from(new Set(rawCategories.concat(parentCats))).slice(0, 20);
+  // 続きでも、画面が categories を送ってきた時はそれを正とする（ユーザーが引き継ぎを外せるように）。
+  // 送ってこない古い画面の時だけ、これまでどおり親のカテゴリーを引き継ぐ。
+  const clientSentCats = Array.isArray(body.categories);
+  const categories = Array.from(new Set(clientSentCats ? rawCategories : rawCategories.concat(parentCats))).slice(0, 20);
   if (imageIds.length && !categories.includes("image")) {
     categories.push("image");
   }
@@ -296,6 +315,7 @@ export async function onRequestPost({ request, env }) {
   const id = crypto.randomUUID();
   const post = { id, text, createdAt };
   if (title) post.title = title;
+  if (url) post.url = url;
   if (parentId) post.parentId = parentId;
   if (imageIds.length) post.images = imageIds;
   if (videoId) post.video = videoId;

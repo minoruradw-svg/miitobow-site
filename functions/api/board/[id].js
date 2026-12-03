@@ -9,6 +9,7 @@ import { loadIndex, saveIndex, rebuildCache, loadCache, denyIfBadPin } from "./_
 
 const MAX_TEXT_LENGTH = 20000; // index.jsと同じ値
 const MAX_TITLE_LENGTH = 200;  // index.jsと同じ値
+const MAX_URL_LENGTH = 2000;   // index.jsと同じ値
 
 
 async function findPost(env, id, index) {
@@ -40,7 +41,8 @@ export async function onRequestPatch({ request, env, params }) {
   const hasTitle = Object.prototype.hasOwnProperty.call(body, "title");
   const hasText = Object.prototype.hasOwnProperty.call(body, "text");
   const hasHidden = typeof body.hidden === "boolean";
-  if (!categoryId && !removeCategoryId && !hasTitle && !hasText && !hasHidden) {
+  const hasUrl = Object.prototype.hasOwnProperty.call(body, "url");
+  if (!categoryId && !removeCategoryId && !hasTitle && !hasText && !hasHidden && !hasUrl) {
     return new Response(JSON.stringify({ error: "invalid_body", message: "変更する内容が指定されていません" }), {
       status: 400,
       headers: { "content-type": "application/json" },
@@ -67,6 +69,18 @@ export async function onRequestPatch({ request, env, params }) {
     });
   }
 
+  let newUrl; // undefined＝触らない／""＝消す／文字列＝設定
+  if (hasUrl) {
+    const u = typeof body.url === "string" ? body.url.trim() : null;
+    if (u === null || (u && (u.length > MAX_URL_LENGTH || !/^https?:\/\/[^\s]+$/i.test(u)))) {
+      return new Response(JSON.stringify({ error: "invalid_url", message: "URLは http:// か https:// で始まる形で入れてください" }), {
+        status: 400,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    newUrl = u;
+  }
+
   const index = await loadIndex(env);
   const found = await findPost(env, params.id, index);
   if (!found) {
@@ -83,10 +97,11 @@ export async function onRequestPatch({ request, env, params }) {
     if (newTitle) post.title = newTitle; else delete post.title;
   }
   if (newText !== undefined) post.text = newText;
+  if (newUrl !== undefined) { if (newUrl) post.url = newUrl; else delete post.url; }
   if (hasHidden) { if (body.hidden) post.hidden = true; else delete post.hidden; }
   // 空の投稿（題名も本文も画像も動画も無い）にはさせない
   const hasMedia = (Array.isArray(post.images) && post.images.length > 0) || !!post.image || !!post.video;
-  if (!post.title && !post.text && !hasMedia) {
+  if (!post.title && !post.text && !post.url && !hasMedia) {
     return new Response(JSON.stringify({ error: "invalid_text", message: "題名か本文のどちらかは入れてください" }), {
       status: 400,
       headers: { "content-type": "application/json" },
