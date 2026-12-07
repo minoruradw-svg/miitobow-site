@@ -92,6 +92,7 @@
   .row output{color:var(--sub); font-weight:400; font-variant-numeric:tabular-nums}
   .panel input[type=range]{width:100%; height:34px; margin:2px 0 14px; accent-color:var(--amber)}
   .switch{min-height:44px; margin-bottom:12px; cursor:pointer}
+  .switch small{display:block; margin-top:2px; font-size:12px; font-weight:400; color:var(--sub)}
   .switch input{width:22px; height:22px; accent-color:var(--amber)}
   .reset{display:block; margin:0 auto; min-height:44px; background:none; border:0; color:var(--sub); text-decoration:underline; cursor:pointer; font:inherit; font-size:13px}
 
@@ -130,6 +131,7 @@
 
     <div class="panel">
       <label class="row switch"><span>明るさを自動調整</span><input type="checkbox" id="auto" checked></label>
+      <label class="row switch"><span>濃いめの仕上がり<small>影を深くして、白は残します</small></span><input type="checkbox" id="deep"></label>
       <label class="row" for="strength"><span>加工の強さ</span><output id="strengthOut">85%</output></label>
       <input type="range" id="strength" min="0" max="100" value="85">
       <label class="row" for="exposure"><span>明るさの微調整</span><output id="exposureOut">+0.0</output></label>
@@ -159,6 +161,7 @@
   var source = null;       // 読み込んだ <img>
   var previewData = null;  // 加工前のプレビュー画素
   var look = { ev: 0, depth: 1, rescue: 0, ease: 0 };
+  var deepTable = null;
   var fileBase = 'cafe';
   var loadId = 0;
   var exportId = 0;
@@ -193,7 +196,8 @@
       ev: ($('auto').checked ? look.ev : 0) + $('exposure').value / 10,
       depth: look.depth,
       rescue: look.rescue,
-      ease: look.ease
+      ease: look.ease,
+      deep: $('deep').checked ? deepTable : null
     };
   }
 
@@ -309,6 +313,10 @@
       } catch (e) { $('status').textContent = '写真を読み込めませんでした。'; return; }
       source = img;
       look = T.analyze(previewData.data);
+      var normal = new Uint8ClampedArray(previewData.data);
+      T.applyStrip(normal, previewData.width, previewData.height, 0,
+        { strength: T.DEFAULTS.strength, ev: look.ev, depth: look.depth, rescue: look.rescue, ease: look.ease });
+      deepTable = T.deepCurve(normal);
       fileBase = (file.name || 'photo').replace(/\.[^.]*$/, '') || 'photo';
       $('empty').hidden = true;
       $('editor').hidden = false;
@@ -330,12 +338,14 @@
   $('save').addEventListener('click', save);
   $('reset').addEventListener('click', function () {
     $('auto').checked = T.DEFAULTS.auto;
+    $('deep').checked = false;
     $('strength').value = T.DEFAULTS.strength * 100;
     $('exposure').value = T.DEFAULTS.exposure * 10;
     changed();
   });
   ['strength', 'exposure'].forEach(function (id) { $(id).addEventListener('input', changed); });
   $('auto').addEventListener('change', changed);
+  $('deep').addEventListener('change', changed);
 
   var compare = $('compare');
   function fromPointer(e) {

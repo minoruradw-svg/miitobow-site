@@ -30,6 +30,14 @@
   var RESCUE_LIFT = 0.20;            // 中間が暗い写真で、足す明るさ(EV)
   var DIM_MEDIAN = [0.50, 0.62];     // 中央値がこれより低いと「中間が暗い」
 
+  /* 「濃いめ」（初期はオフ）：写真の明るさの分布に合わせて、影を沈めて白は残す */
+  var DEEP_MID = 0.37;      // 中央の明るさの行き先
+  var DEEP_WHITE = 0.92;    // 一番明るい所の行き先
+  var DEEP_GAMMA = 1.8;     // 沈め方の上限
+  var DEEP_VIGNETTE = 0.28; // 周りをさらに暗くする量
+  var DEEP_TOE = 0.45;      // 暗部は、これ以上は沈めない（鉄瓶や葉の模様を残す）
+  var DEEP_WARM = 0.60;     // 食べ物・肌などの暖色は、沈め方をこれだけ弱める
+
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function toLinear(v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
   function toSrgb(v) { return v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; }
@@ -175,6 +183,30 @@
     };
   }
 
+  /* data は「ふつう」で加工したあとの画像。そこから濃いめの明るさの対応表(256)を作る */
+  function deepCurve(data) {
+    var hist = new Float64Array(256), n = 0, i;
+    for (i = 0; i < data.length; i += 4) {
+      if (data[i + 3] === 0) continue;   // 透明な部分は数えない（analyze と同じ）
+      hist[luma(data[i], data[i + 1], data[i + 2]) + 0.5 | 0]++; n++;
+    }
+    if (!n) return null;
+    function percentile(q) {
+      var seen = 0;
+      for (var v = 0; v < 255; v++) { seen += hist[v]; if (seen >= n * q) return v / 255; }
+      return 1;
+    }
+    var black = Math.min(0.12, percentile(0.05) * 0.6);
+    var white = clamp(percentile(0.98), 0.75, 1);
+    var mid = clamp((percentile(0.5) - black) / (white - black), 0.02, 0.98);
+    var gamma = clamp(Math.log(DEEP_MID) / Math.log(mid), 1, DEEP_GAMMA);
+    var table = new Float32Array(256);
+    for (i = 0; i < 256; i++) {
+      table[i] = Math.max(Math.pow(clamp((i / 255 - black) / (white - black), 0, 1), gamma) * DEEP_WHITE, i / 255 * DEEP_TOE) * 255;
+    }
+    return table;
+  }
+
   function exposureTable(ev) {
     var t = new Uint8ClampedArray(256), k = Math.pow(2, ev);
     for (var i = 0; i < 256; i++) t[i] = toSrgb(clamp(toLinear(i / 255) * k, 0, 1)) * 255;
@@ -195,6 +227,10 @@
     var cx = width / 2, cy = height / 2;
     var inv = 1 / Math.sqrt(cx * cx + cy * cy);
     var rows = data.length / 4 / width;
+    var deep = opts.deep || null;
+    // 暗い写真(depthが小さい)と、弱い強さでは、濃いめも弱くする
+    var deepAmount = deep ? Math.min(1, strength / DEFAULTS.strength) * depth : 0;
+    var px = [0, 0, 0];
     var G = N * 3, B = N * N * 3;
 
     for (var row = 0; row < rows; row++) {
@@ -229,13 +265,22 @@
           var out = (lo + (hi - lo) * tb) * shade;
           var src = data[p + ch];
           out += (src - out) * keep;
-          data[p + ch] = src + (out - src) * strength;
+          px[ch] = src + (out - src) * strength;
         }
+        var gain = 1;
+        if (deepAmount > 0) {
+          var Y = clamp(luma(px[0], px[1], px[2]), 0, 255);
+          var k = Y > 0.5 ? deep[Y + 0.5 | 0] / Y : 1;
+          var warmth = px[0] > 1 ? smoothstep(0.12, 0.40, (px[0] - px[2]) / px[0]) : 0;
+          if (k < 1) k += (1 - k) * DEEP_WARM * warmth;
+          gain = (1 + (k - 1) * deepAmount) * (1 - DEEP_VIGNETTE * v * v * (3 - 2 * v) * deepAmount);
+        }
+        data[p] = px[0] * gain; data[p + 1] = px[1] * gain; data[p + 2] = px[2] * gain;
       }
     }
   }
 
-  var api = { DEFAULTS: DEFAULTS, grade: grade, hueChroma: hueChroma, analyze: analyze, applyStrip: applyStrip };
+  var api = { DEFAULTS: DEFAULTS, grade: grade, hueChroma: hueChroma, analyze: analyze, deepCurve: deepCurve, applyStrip: applyStrip };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CafeTone = api;
 })(this);
