@@ -337,6 +337,7 @@
       document.body.classList.remove('start');
       $('empty').hidden = true;
       $('editor').hidden = false;
+      $('status').textContent = '';
       setSplit(0.5);
       renderPreview();
       changed();
@@ -345,8 +346,45 @@
       URL.revokeObjectURL(url);
       if (id !== loadId) return;
       $('status').textContent = 'このファイルは開けませんでした。JPEGかPNGの写真を選んでください。';
+      showStart();
     };
     img.src = url;
+  }
+
+  /* 紹介ページで選んだ写真を受け取る。受け取ったらすぐ消す。受け取れなければ最初の画面を出す */
+  function showStart() {
+    if (source) return;
+    document.body.classList.add('start');
+    $('empty').hidden = false;
+  }
+  function takePending() {
+    document.body.classList.remove('start');
+    $('empty').hidden = true;
+    $('status').textContent = '読み込み中…';
+    function fail() { $('status').textContent = ''; showStart(); }
+    try {
+      var req = indexedDB.open('totonoe', 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore('pending'); };
+      req.onerror = fail;
+      req.onsuccess = function () {
+        var db = req.result;
+        var tx = db.transaction('pending', 'readwrite');
+        var store = tx.objectStore('pending');
+        var get = store.get('photo');
+        get.onsuccess = function () { store.delete('photo'); };
+        tx.oncomplete = function () {
+          db.close();
+          var r = get.result;
+          if (!r || Date.now() - r.at > 5 * 60 * 1000) { fail(); return; }
+          load(new File([r.buf], r.name || 'photo.jpg', { type: r.type }));
+        };
+        tx.onerror = tx.onabort = function () { db.close(); fail(); };
+      };
+    } catch (e) { fail(); }
+  }
+  if (location.hash === '#photo') {
+    history.replaceState(null, '', location.pathname + location.search);
+    takePending();
   }
 
   $('pick').addEventListener('click', function () { $('file').click(); });
