@@ -39,13 +39,26 @@
   }
   header p{margin:6px 0 0; color:var(--sub); font-size:14px}
 
-  .empty{
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
-    min-height:340px; padding:24px; text-align:center;
-    background:var(--panel); border:1px solid var(--line); border-radius:22px;
+  /* 最初の画面：デザイン画像の上に、本物のボタンを重ねる */
+  body.start{background:#101c22}
+  body.start main{max-width:1080px; padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
+  body.start main>p:first-child{padding:0 4px}
+  body.start header{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  body.start footer{display:none}
+  .empty{position:relative; width:min(100%,520px); margin:0 auto; line-height:0}
+  .empty img{display:block; width:100%; height:auto}
+  .empty.drag{outline:3px solid var(--amber); outline-offset:-3px}
+  .hot{
+    position:absolute; left:10.9%; right:10.9%; top:78%; height:11%;
+    border:0; border-radius:999px; background:transparent; cursor:pointer;
   }
-  .empty.drag{border-color:var(--amber)}
-  .empty p{margin:0; color:var(--sub); font-size:14px}
+  .hot:hover{background:rgba(255,255,255,.14)}
+  .hot:active{background:rgba(var(--shadow-rgb),.18)}
+  @media (min-width:900px){
+    body.start main{max-width:min(1080px,calc((100vh - 84px) * 1.5))}
+    .empty{width:100%}
+    .hot{left:6.7%; right:56.1%; top:57.4%; height:13.4%}
+  }
 
   .btn{
     display:inline-flex; align-items:center; justify-content:center; gap:8px;
@@ -101,7 +114,7 @@
   footer{margin-top:28px; text-align:center; font-size:12px; color:var(--sub)}
 </style>
 </head>
-<body>
+<body class="start">
 <main>
 <p style="margin:0 0 8px"><a href="../index.html" style="color:var(--sub);font-size:13px;display:inline-block;min-height:44px;line-height:44px">← 紹介ページに戻る</a></p>
   <header>
@@ -112,8 +125,11 @@
   <input type="file" id="file" accept="image/*" aria-label="写真を選ぶ">
 
   <section class="empty" id="empty">
-    <p>喫茶店のような落ち着いた雰囲気に<br>自動で整えます。</p>
-    <button type="button" class="btn primary" id="pick">写真を選ぶ</button>
+    <picture>
+      <source media="(min-width: 900px)" srcset="start-pc.webp" width="1536" height="1024">
+      <img src="start-sp.webp" width="1024" height="1536" alt="ととのえ喫茶。喫茶店のような落ち着いた雰囲気に自動で整えます。写真はこの端末の中だけで加工します。">
+    </picture>
+    <button type="button" class="hot" id="pick" aria-label="写真を選ぶ"></button>
   </section>
 
   <section id="editor" hidden>
@@ -318,6 +334,7 @@
         { strength: T.DEFAULTS.strength, ev: look.ev, depth: look.depth, rescue: look.rescue, ease: look.ease });
       deepTable = T.deepCurve(normal);
       fileBase = (file.name || 'photo').replace(/\.[^.]*$/, '') || 'photo';
+      document.body.classList.remove('start');
       $('empty').hidden = true;
       $('editor').hidden = false;
       setSplit(0.5);
