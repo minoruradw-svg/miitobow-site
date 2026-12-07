@@ -63,6 +63,7 @@ STATIC_PAGES = [
     ("/windows/", "windows/index.html", "0.7"),
     ("/tanka/", "tanka/index.html", "0.7"),
     ("/papakue/", "papakue/index.html", "0.7"),
+    ("/totonoe/", "totonoe/index.html", "0.6"),
 ]
 
 # サイトマップに載せないページ（公開はされている）。載せない理由を必ず書く。
