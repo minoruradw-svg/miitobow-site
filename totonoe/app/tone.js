@@ -36,7 +36,7 @@
   var DEEP_GAMMA = 1.8;     // 沈め方の上限
   var DEEP_VIGNETTE = 0.28; // 周りをさらに暗くする量
   var DEEP_TOE = 0.45;      // 暗部は、これ以上は沈めない（鉄瓶や葉の模様を残す）
-  var DEEP_WARM = 0.60;     // 食べ物・肌などの暖色は、沈め方をこれだけ弱める
+  var DEEP_WARM = 0.80;     // 食べ物・肌などの暖色は、沈め方をこれだけ弱める
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function toLinear(v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
@@ -271,7 +271,8 @@
         if (deepAmount > 0) {
           var Y = clamp(luma(px[0], px[1], px[2]), 0, 255);
           var k = Y > 0.5 ? deep[Y + 0.5 | 0] / Y : 1;
-          var warmth = px[0] > 1 ? smoothstep(0.12, 0.40, (px[0] - px[2]) / px[0]) : 0;
+          // 暖色かどうかは元の写真で決める。加工後の色で決めると、肌の影がまだらになる
+          var warmth = data[p] > 1 ? smoothstep(0.04, 0.18, (data[p] - data[p + 2]) / data[p]) : 0;
           if (k < 1) k += (1 - k) * DEEP_WARM * warmth;
           gain = (1 + (k - 1) * deepAmount) * (1 - DEEP_VIGNETTE * v * v * (3 - 2 * v) * deepAmount);
         }
