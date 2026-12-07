@@ -105,7 +105,16 @@
   .row output{color:var(--sub); font-weight:400; font-variant-numeric:tabular-nums}
   .panel input[type=range]{width:100%; height:34px; margin:2px 0 14px; accent-color:var(--amber)}
   .switch{min-height:44px; margin-bottom:12px; cursor:pointer}
-  .switch small{display:block; margin-top:2px; font-size:12px; font-weight:400; color:var(--sub)}
+  /* 仕上がりは2択（同じ方を何回押しても変わらない） */
+  .tone{margin:0 0 14px; padding:0; border:0; min-width:0}
+  .tone legend{padding:0; margin-bottom:6px; font-size:14px; font-weight:700}
+  .seg{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:999px; background:var(--bg); border:1px solid var(--line)}
+  .seg label{position:relative; display:block}
+  .seg input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}
+  .seg span{display:block; min-height:44px; line-height:44px; border-radius:999px; text-align:center; font-size:15px; font-weight:700; color:var(--sub); -webkit-user-select:none; user-select:none}
+  .seg input:checked+span{background:var(--amber); color:var(--ink)}
+  .seg input:focus-visible+span{outline:3px solid #ffd9a8; outline-offset:2px}
+  .tone p{margin:6px 0 0; font-size:12px; color:var(--sub)}
   .switch input{width:22px; height:22px; accent-color:var(--amber)}
   .reset{display:block; margin:0 auto; min-height:44px; background:none; border:0; color:var(--sub); text-decoration:underline; cursor:pointer; font:inherit; font-size:13px}
 
@@ -147,7 +156,14 @@
 
     <div class="panel">
       <label class="row switch"><span>明るさを自動調整</span><input type="checkbox" id="auto" checked></label>
-      <label class="row switch"><span>濃いめの仕上がり<small>影を深くして、白は残します</small></span><input type="checkbox" id="deep"></label>
+      <fieldset class="tone">
+        <legend>仕上がり</legend>
+        <div class="seg">
+          <label><input type="radio" name="tone" id="soft" checked><span>ふつう</span></label>
+          <label><input type="radio" name="tone" id="deep"><span>濃いめ</span></label>
+        </div>
+        <p id="deepNote" hidden>この写真は暗いので、濃いめにしてもほとんど変わりません。</p>
+      </fieldset>
       <label class="row" for="strength"><span>加工の強さ</span><output id="strengthOut">85%</output></label>
       <input type="range" id="strength" min="0" max="100" value="85">
       <label class="row" for="exposure"><span>明るさの微調整</span><output id="exposureOut">+0.0</output></label>
@@ -170,7 +186,7 @@
 <script>
 (function () {
   'use strict';
-  var PREVIEW_EDGE = 1400, EXPORT_EDGE = 4096, STRIP = 256;
+  var PREVIEW_EDGE = 1400, EXPORT_EDGE = 4096, STRIP = 64;
   var T = window.CafeTone;
   function $(id) { return document.getElementById(id); }
 
@@ -243,7 +259,8 @@
     $('exposureOut').textContent = (ev >= 0 ? '+' : '') + ev.toFixed(1);
     $('status').textContent = '';
     invalidateExport();
-    if (!frame) frame = requestAnimationFrame(renderPreview);
+    // 押した表示が画面に出てから計算する（先に計算すると、反応がないように見える）
+    if (!frame) frame = requestAnimationFrame(function () { setTimeout(renderPreview, 0); });
   }
 
   /* 保存ボタンを押した瞬間に共有画面を出せるよう、書き出しは先に済ませておく */
@@ -263,13 +280,15 @@
     var ctx;
     var y = 0;
 
+    function release() { canvas.width = 0; canvas.height = 0; }
     function fail() {
+      release();
       if (id !== exportId) return;
       $('save').textContent = '保存できません';
       $('status').textContent = 'この写真は大きすぎて書き出せませんでした。';
     }
     function step() {
-      if (id !== exportId) return;
+      if (id !== exportId) { release(); return; }
       try {
         var h = Math.min(STRIP, size.h - y);
         var part = ctx.getImageData(0, y, size.w, h);
@@ -278,6 +297,7 @@
         y += h;
         if (y < size.h) { setTimeout(step, 0); return; }
         canvas.toBlob(function (blob) {
+          release();
           if (id !== exportId) return;
           if (!blob) { fail(); return; }
           ready = new File([blob], fileBase + '_cafe.jpg', { type: 'image/jpeg' });
@@ -333,6 +353,7 @@
       T.applyStrip(normal, previewData.width, previewData.height, 0,
         { strength: T.DEFAULTS.strength, ev: look.ev, depth: look.depth, rescue: look.rescue, ease: look.ease });
       deepTable = T.deepCurve(normal);
+      $('deepNote').hidden = look.depth >= 0.15;
       fileBase = (file.name || 'photo').replace(/\.[^.]*$/, '') || 'photo';
       document.body.classList.remove('start');
       $('empty').hidden = true;
@@ -393,13 +414,14 @@
   $('save').addEventListener('click', save);
   $('reset').addEventListener('click', function () {
     $('auto').checked = T.DEFAULTS.auto;
-    $('deep').checked = false;
+    $('soft').checked = true;
     $('strength').value = T.DEFAULTS.strength * 100;
     $('exposure').value = T.DEFAULTS.exposure * 10;
     changed();
   });
   ['strength', 'exposure'].forEach(function (id) { $(id).addEventListener('input', changed); });
   $('auto').addEventListener('change', changed);
+  $('soft').addEventListener('change', changed);
   $('deep').addEventListener('change', changed);
 
   var compare = $('compare');
