@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101c22">
+<meta name="robots" content="noindex">
+<title>ととのえ喫茶 | 写真を静かな喫茶店の色へ</title>
+<style>
+  :root{
+    --bg:#101c22; --panel:#17272f; --line:#2b414b;
+    --text:#f3eadd; --sub:#a9bcc2;
+    --amber:#d99a5b; --amber-deep:#9c6334; --ink:#24160b;
+    --shadow-rgb:3,18,28;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{
+    margin:0; min-height:100vh; color:var(--text);
+    background:radial-gradient(120% 70% at 20% 0%,#25404c 0%,var(--bg) 60%) fixed,var(--bg);
+    font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;
+    line-height:1.7;
+  }
+  main{max-width:520px; margin:0 auto; padding:24px 16px calc(40px + env(safe-area-inset-bottom))}
+  header{text-align:center; margin-bottom:20px}
+  h1{
+    margin:0; font-size:30px; letter-spacing:.18em; padding-left:.18em;
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:600;
+  }
+  header p{margin:6px 0 0; color:var(--sub); font-size:14px}
+
+  .empty{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+    min-height:340px; padding:24px; text-align:center;
+    background:var(--panel); border:1px solid var(--line); border-radius:22px;
+  }
+  .empty.drag{border-color:var(--amber)}
+  .empty p{margin:0; color:var(--sub); font-size:14px}
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:52px; padding:12px 28px; border-radius:999px; border:0; cursor:pointer;
+    font-family:inherit; font-size:16px; font-weight:700; line-height:1.4;
+    transition:transform .12s;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.5; cursor:default; transform:none}
+  .primary{
+    color:var(--ink);
+    background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 40%),var(--amber);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 var(--amber-deep),0 10px 22px rgba(var(--shadow-rgb),.55);
+  }
+  .ghost{color:var(--text); background:transparent; border:1px solid #5d7a86}
+  .wide{width:100%}
+  :focus-visible{outline:3px solid #ffd9a8; outline-offset:3px}
+  input[type=file]{position:absolute; width:1px; height:1px; opacity:0; pointer-events:none}
+
+  .stage{display:flex; justify-content:center}
+  .compare{
+    position:relative; overflow:hidden; border-radius:18px; line-height:0; max-width:100%;
+    cursor:ew-resize; touch-action:pan-y; user-select:none; -webkit-user-select:none;
+    box-shadow:0 18px 36px rgba(var(--shadow-rgb),.6);
+  }
+  .compare canvas{display:block; max-width:100%; max-height:68vh; width:auto; height:auto}
+  .compare canvas.after{position:absolute; inset:0; width:100%; height:100%}
+  .bar{position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:#fff}
+  .knob{
+    position:absolute; top:50%; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:50%;
+    background:#fff; color:#17272f; font:700 17px/40px system-ui; text-align:center;
+    box-shadow:0 4px 14px rgba(var(--shadow-rgb),.5);
+  }
+  .tag{
+    position:absolute; top:10px; padding:4px 11px; border-radius:999px;
+    background:rgba(9,24,32,.68); color:#fff; font:700 12px/1.6 system-ui,sans-serif; pointer-events:none;
+  }
+  .tag.l{left:10px} .tag.r{right:10px}
+  .hint{margin:10px 0 0; text-align:center; font-size:12px; color:var(--sub)}
+
+  .panel{margin-top:18px; padding:18px; border-radius:20px; background:var(--panel); border:1px solid var(--line)}
+  .row{display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:14px; font-weight:700}
+  .row output{color:var(--sub); font-weight:400; font-variant-numeric:tabular-nums}
+  .panel input[type=range]{width:100%; height:34px; margin:2px 0 14px; accent-color:var(--amber)}
+  .switch{min-height:44px; margin-bottom:12px; cursor:pointer}
+  .switch input{width:22px; height:22px; accent-color:var(--amber)}
+  .reset{display:block; margin:0 auto; min-height:44px; background:none; border:0; color:var(--sub); text-decoration:underline; cursor:pointer; font:inherit; font-size:13px}
+
+  .actions{display:grid; gap:14px; margin-top:20px}
+  .status{min-height:1.7em; margin:12px 0 0; text-align:center; font-size:13px; color:#ffd9a8}
+  footer{margin-top:28px; text-align:center; font-size:12px; color:var(--sub)}
+</style>
+</head>
+<body>
+<main>
+<p style="margin:0 0 8px"><a href="../index.html" style="color:var(--sub);font-size:13px;display:inline-block;min-height:44px;line-height:44px">← 紹介ページに戻る</a></p>
+  <header>
+    <h1>ととのえ喫茶</h1>
+    <p>写真を静かな喫茶店の色へ</p>
+  </header>
+
+  <input type="file" id="file" accept="image/*" aria-label="写真を選ぶ">
+
+  <section class="empty" id="empty">
+    <p>青い影と締まった黒と暖かい茶色に<br>自動で整えます</p>
+    <button type="button" class="btn primary" id="pick">写真を選ぶ</button>
+  </section>
+
+  <section id="editor" hidden>
+    <div class="stage">
+      <div class="compare" id="compare" tabindex="0" role="slider" aria-label="加工前と加工後の境目" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <canvas id="before"></canvas>
+        <canvas id="after" class="after"></canvas>
+        <div class="bar" id="bar"></div>
+        <div class="knob" id="knob" aria-hidden="true">↔</div>
+        <span class="tag l">加工後</span>
+        <span class="tag r">加工前</span>
+      </div>
+    </div>
+    <p class="hint">写真を左右になぞると見比べられます</p>
+
+    <div class="panel">
+      <label class="row switch"><span>明るさを自動調整</span><input type="checkbox" id="auto" checked></label>
+      <label class="row" for="strength"><span>加工の強さ</span><output id="strengthOut">85%</output></label>
+      <input type="range" id="strength" min="0" max="100" value="85">
+      <label class="row" for="exposure"><span>明るさの微調整</span><output id="exposureOut">+0.0</output></label>
+      <input type="range" id="exposure" min="-10" max="10" value="0">
+      <button type="button" class="reset" id="reset">初期の設定に戻す</button>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn primary wide" id="save" disabled>準備中…</button>
+      <button type="button" class="btn ghost wide" id="again">別の写真を選ぶ</button>
+    </div>
+  </section>
+
+  <p class="status" id="status" role="status"></p>
+
+  <footer>写真はこの端末の中だけで加工します。どこにも送信しません。</footer>
+</main>
+
+<script src="tone.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PREVIEW_EDGE = 1400, EXPORT_EDGE = 4096, STRIP = 256;
+  var T = window.CafeTone;
+  function $(id) { return document.getElementById(id); }
+
+  var source = null;       // 読み込んだ <img>
+  var previewData = null;  // 加工前のプレビュー画素
+  var look = { ev: 0, depth: 1, rescue: 0, ease: 0 };
+  var fileBase = 'cafe';
+  var loadId = 0;
+  var exportId = 0;
+  var exportTimer = 0;
+  var frame = 0;
+  var ready = null;        // 保存できる状態の File
+  var split = 0.5;
+
+  var shareProbe = typeof File === 'function' ? new File([new Blob(['x'])], 'x.jpg', { type: 'image/jpeg' }) : null;
+  var useShare = !!(navigator.canShare && shareProbe && navigator.canShare({ files: [shareProbe] }) &&
+                    window.matchMedia('(pointer: coarse)').matches);
+  var saveLabel = useShare ? '保存・共有する' : '保存する';
+
+  function fit(w, h, edge) {
+    var k = Math.min(1, edge / Math.max(w, h));
+    return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
+  }
+
+  /* 透過部分は白にしてから描く（JPEGで書き出すため） */
+  function drawSource(canvas, img, size) {
+    canvas.width = size.w; canvas.height = size.h;
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, size.w, size.h);
+    ctx.drawImage(img, 0, 0, size.w, size.h);
+    return ctx;
+  }
+
+  function settings() {
+    return {
+      strength: $('strength').value / 100,
+      ev: ($('auto').checked ? look.ev : 0) + $('exposure').value / 10,
+      depth: look.depth,
+      rescue: look.rescue,
+      ease: look.ease
+    };
+  }
+
+  function setSplit(v) {
+    split = Math.min(1, Math.max(0, v));
+    var pct = split * 100;
+    $('after').style.clipPath = 'inset(0 ' + (100 - pct) + '% 0 0)';
+    $('bar').style.left = pct + '%';
+    $('knob').style.left = pct + '%';
+    $('compare').setAttribute('aria-valuenow', Math.round(pct));
+  }
+
+  function renderPreview() {
+    frame = 0;
+    if (!previewData) return;
+    var w = previewData.width, h = previewData.height;
+    var copy = new ImageData(new Uint8ClampedArray(previewData.data), w, h);
+    T.applyStrip(copy.data, w, h, 0, settings());
+    var canvas = $('after');
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    canvas.getContext('2d').putImageData(copy, 0, 0);
+  }
+
+  function changed() {
+    $('strengthOut').textContent = $('strength').value + '%';
+    var ev = $('exposure').value / 10;
+    $('exposureOut').textContent = (ev >= 0 ? '+' : '') + ev.toFixed(1);
+    $('status').textContent = '';
+    invalidateExport();
+    if (!frame) frame = requestAnimationFrame(renderPreview);
+  }
+
+  /* 保存ボタンを押した瞬間に共有画面を出せるよう、書き出しは先に済ませておく */
+  function invalidateExport() {
+    ready = null;
+    exportId++;
+    clearTimeout(exportTimer);
+    $('save').disabled = true;
+    $('save').textContent = '準備中…';
+    if (source) exportTimer = setTimeout(buildExport, 500, exportId);
+  }
+
+  function buildExport(id) {
+    var size = fit(source.naturalWidth, source.naturalHeight, EXPORT_EDGE);
+    var opts = settings();
+    var canvas = document.createElement('canvas');
+    var ctx;
+    var y = 0;
+
+    function fail() {
+      if (id !== exportId) return;
+      $('save').textContent = '保存できません';
+      $('status').textContent = 'この写真は大きすぎて書き出せませんでした。';
+    }
+    function step() {
+      if (id !== exportId) return;
+      try {
+        var h = Math.min(STRIP, size.h - y);
+        var part = ctx.getImageData(0, y, size.w, h);
+        T.applyStrip(part.data, size.w, size.h, y, opts);
+        ctx.putImageData(part, 0, y);
+        y += h;
+        if (y < size.h) { setTimeout(step, 0); return; }
+        canvas.toBlob(function (blob) {
+          if (id !== exportId) return;
+          if (!blob) { fail(); return; }
+          ready = new File([blob], fileBase + '_cafe.jpg', { type: 'image/jpeg' });
+          $('save').disabled = false;
+          $('save').textContent = saveLabel;
+        }, 'image/jpeg', 0.92);
+      } catch (e) { fail(); }
+    }
+    try { ctx = drawSource(canvas, source, size); } catch (e) { fail(); return; }
+    step();
+  }
+
+  function download(file) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    $('status').textContent = 'ダウンロードしました。';
+  }
+
+  function save() {
+    if (!ready) return;
+    var file = ready;
+    if (useShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file] }).catch(function (e) {
+        if (e && e.name !== 'AbortError') download(file);
+      });
+    } else {
+      download(file);
+    }
+  }
+
+  function load(file) {
+    if (!file) return;
+    var id = ++loadId;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    $('status').textContent = '読み込み中…';
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      if (id !== loadId) return;
+      try {
+        var size = fit(img.naturalWidth, img.naturalHeight, PREVIEW_EDGE);
+        var ctx = drawSource($('before'), img, size);
+        previewData = ctx.getImageData(0, 0, size.w, size.h);
+      } catch (e) { $('status').textContent = '写真を読み込めませんでした。'; return; }
+      source = img;
+      look = T.analyze(previewData.data);
+      fileBase = (file.name || 'photo').replace(/\.[^.]*$/, '') || 'photo';
+      $('empty').hidden = true;
+      $('editor').hidden = false;
+      setSplit(0.5);
+      renderPreview();
+      changed();
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      if (id !== loadId) return;
+      $('status').textContent = 'このファイルは開けませんでした。JPEGかPNGの写真を選んでください。';
+    };
+    img.src = url;
+  }
+
+  $('pick').addEventListener('click', function () { $('file').click(); });
+  $('again').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', function () { load(this.files[0]); this.value = ''; });
+  $('save').addEventListener('click', save);
+  $('reset').addEventListener('click', function () {
+    $('auto').checked = T.DEFAULTS.auto;
+    $('strength').value = T.DEFAULTS.strength * 100;
+    $('exposure').value = T.DEFAULTS.exposure * 10;
+    changed();
+  });
+  ['strength', 'exposure'].forEach(function (id) { $(id).addEventListener('input', changed); });
+  $('auto').addEventListener('change', changed);
+
+  var compare = $('compare');
+  function fromPointer(e) {
+    var box = compare.getBoundingClientRect();
+    setSplit((e.clientX - box.left) / box.width);
+  }
+  compare.addEventListener('pointerdown', function (e) {
+    compare.setPointerCapture(e.pointerId);
+    fromPointer(e);
+  });
+  compare.addEventListener('pointermove', function (e) {
+    if (compare.hasPointerCapture(e.pointerId)) fromPointer(e);
+  });
+  compare.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { setSplit(split - 0.05); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { setSplit(split + 0.05); e.preventDefault(); }
+  });
+
+  document.addEventListener('dragover', function (e) { e.preventDefault(); $('empty').classList.add('drag'); });
+  document.addEventListener('dragleave', function () { $('empty').classList.remove('drag'); });
+  document.addEventListener('drop', function (e) {
+    e.preventDefault();
+    $('empty').classList.remove('drag');
+    if (e.dataTransfer && e.dataTransfer.files[0]) load(e.dataTransfer.files[0]);
+  });
+})();
+</script>
+</body>
+</html>
