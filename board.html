@@ -318,6 +318,9 @@
   .btn-ghost:hover { background: var(--accent-glow); color: var(--accent-dark); }
   .btn-ghost.copied { background: var(--fill); color: var(--on-fill); }
   .btn-ghost.danger:hover { background: rgba(193, 80, 46, 0.14); color: var(--danger); }
+  /* 詳細の「🗑 削除」：赤い文字で最初から削除と分かるようにし、他のボタンから離して押し間違いを防ぐ（押すと確認が出る） */
+  .btn-ghost.del-btn { color: var(--danger); background: rgba(193, 80, 46, 0.08); margin-left: auto; }
+  .btn-ghost.del-btn:hover { background: rgba(193, 80, 46, 0.18); color: var(--danger); }
   .empty { text-align: center; color: var(--ink-faint); font-size: 0.88rem; padding: 40px 20px; }
   [hidden] { display: none !important; }
 
@@ -2754,6 +2757,12 @@
         actions.appendChild(hideBtn);
       }
     }
+    var delBtn2 = document.createElement("button");
+    delBtn2.type = "button";
+    delBtn2.className = "btn-ghost del-btn";
+    delBtn2.textContent = "🗑 この投稿を削除";
+    delBtn2.addEventListener("click", function () { confirmDeletePost(data); });
+    actions.appendChild(delBtn2);
     body.appendChild(actions);
 
     var t = document.createElement("div");
