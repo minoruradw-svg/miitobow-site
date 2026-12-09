@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>タイマー｜ミートボー</title>
+<meta name="description" content="分・秒・時間に切り替えられる、シンプルな円盤タイマー。円盤をなぞって時間を合わせ、スタートを押すだけ。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f4f2">
+<link rel="canonical" href="https://miitobow.com/timer/">
+<style>
+  :root { --red: #d8232f; --ink: #2b2b2b; --soft: #8a8a8a; --bg: #f4f4f2; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+    user-select: none; -webkit-user-select: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    transition: background .2s;
+  }
+  body.done { animation: flash .6s ease-in-out 6; }
+  @keyframes flash { 50% { background: #ffd9dc; } }
+  .dialwrap { flex: 1; min-height: 0; display: flex; padding: 2px; }
+  svg { width: 100%; height: 100%; touch-action: none; cursor: pointer; display: block; }
+  body.running svg { cursor: default; }
+  .num { font-size: 30px; font-weight: 600; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+  .bottom { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 16px 16px; }
+  .time { font-size: clamp(40px, 9vw, 72px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; line-height: 1.1; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .units { display: flex; background: #e6e6e2; border-radius: 999px; padding: 3px; }
+  .units button {
+    border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: var(--soft);
+    padding: 8px 16px; border-radius: 999px; cursor: pointer; min-height: 40px;
+  }
+  .units button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  body.running .units button { opacity: .4; pointer-events: none; }
+  body.paused .units { display: none; }
+  .units button, .go, .reset { white-space: nowrap; }
+  .reset { border: 0; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); background: #e6e6e2; padding: 12px 20px; border-radius: 999px; cursor: pointer; min-height: 48px; }
+  .reset[hidden] { display: none; }
+  .go {
+    border: 0; font: inherit; font-size: 20px; font-weight: 700; color: #fff; background: var(--red);
+    padding: 12px 40px; border-radius: 999px; cursor: pointer; min-height: 48px;
+    box-shadow: 0 2px 0 #9f1a23, 0 6px 14px rgba(216, 35, 47, .28);
+  }
+  .go:active { transform: translateY(1px); box-shadow: 0 1px 0 #9f1a23; }
+  .go.stop { background: #555; box-shadow: 0 2px 0 #333, 0 6px 14px rgba(0,0,0,.2); }
+  .go:disabled { opacity: .4; cursor: default; }
+</style>
+</head>
+<body>
+<div class="dialwrap">
+  <svg id="dial" viewBox="-262 -262 524 524" aria-label="タイマーの文字盤"></svg>
+</div>
+<div class="bottom">
+  <div class="time" id="time">25:00</div>
+  <div class="row">
+    <div class="units" id="units">
+      <button data-u="sec">秒</button><button data-u="min" class="on">分</button><button data-u="hour">時間</button>
+    </div>
+    <button class="go" id="go">スタート</button>
+    <button class="reset" id="reset" hidden>リセット</button>
+  </div>
+</div>
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var R = 200;                       // 赤い円の半径
+  var dial = document.getElementById("dial");
+  var timeEl = document.getElementById("time");
+  var goBtn = document.getElementById("go");
+  var resetBtn = document.getElementById("reset");
+  // 単位ごとの設定：max＝文字盤1周ぶん、step＝ドラッグで刻む細かさ、sec＝1目盛りの秒数
+  var UNITS = {
+    sec:  { max: 60, step: 1,    ticks: 60, mul: 1,    label: 5 },
+    min:  { max: 60, step: 1,    ticks: 60, mul: 60,   label: 5 },
+    hour: { max: 12, step: 0.25, ticks: 48, mul: 3600, label: 1 }
+  };
+  var unit = "min";
+  var value = 25;                    // 設定中の値（単位ごと）
+  var paused = false, running = false, endAt = 0, remainSec = 0, raf = 0;
+  var sector, face;
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || dial).appendChild(e);
+    return e;
+  }
+  function pt(frac, r) {            // 上(0)から時計回り
+    var a = frac * 2 * Math.PI;
+    return [r * Math.sin(a), -r * Math.cos(a)];
+  }
+
+  function build() {
+    dial.innerHTML = "";
+    var u = UNITS[unit];
+    el("circle", { cx: 0, cy: 0, r: R + 6, fill: "#fff", stroke: "#dcdcd8", "stroke-width": 2 });
+    sector = el("path", { fill: "var(--red)" });
+    for (var i = 0; i < u.ticks; i++) {
+      var big = i % (u.ticks / 12) === 0;
+      var a = pt(i / u.ticks, R + 10), b = pt(i / u.ticks, R + (big ? 26 : 18));
+      el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: big ? "#444" : "#aaa", "stroke-width": big ? 3 : 1.5, "stroke-linecap": "round" });
+    }
+    for (var n = 0; n < 12; n++) {
+      var p = pt(n / 12, R + 42);
+      var t = el("text", { x: p[0], y: p[1], "class": "num" });
+      t.textContent = n * u.label;
+    }
+    el("circle", { cx: 0, cy: 0, r: 9, fill: "#2b2b2b" });
+    draw();
+  }
+
+  function draw() {
+    var u = UNITS[unit];
+    var v = (running || paused) ? remainSec / u.mul : value;
+    var f = Math.max(0, Math.min(1, v / u.max));
+    if (f <= 0) sector.setAttribute("d", "");
+    else if (f >= 0.9999) sector.setAttribute("d", "M0," + (-R) + " A" + R + "," + R + " 0 1 1 0," + R + " A" + R + "," + R + " 0 1 1 0," + (-R) + " Z");
+    else {
+      var e = pt(f, R);
+      sector.setAttribute("d", "M0,0 L0," + (-R) + " A" + R + "," + R + " 0 " + (f > 0.5 ? 1 : 0) + " 1 " + e[0] + "," + e[1] + " Z");
+    }
+    var total = (running || paused) ? Math.ceil(remainSec - 1e-6) : Math.round(value * u.mul);
+    timeEl.textContent = fmt(Math.max(0, total));
+  }
+
+  function fmt(s) {
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+    function z(n) { return (n < 10 ? "0" : "") + n; }
+    if (h > 0) return h + ":" + z(m) + ":" + z(x);
+    return z(m) + ":" + z(x);
+  }
+
+  // --- ドラッグで時間を合わせる ---
+  var dragging = false;
+  function setFromEvent(ev) {
+    var r = dial.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var ang = Math.atan2(ev.clientX - cx, -(ev.clientY - cy));   // 上が0、時計回りが+
+    if (ang < 0) ang += 2 * Math.PI;
+    var u = UNITS[unit];
+    var v = Math.round(ang / (2 * Math.PI) * u.max / u.step) * u.step;
+    // 0 と 1周 のつなぎ目をまたいだ時は、端に張り付かせる（いきなり 0⇄最大 に飛ばない）
+    if (value > u.max * 0.75 && v < u.max * 0.25) v = u.max;
+    else if (value < u.max * 0.25 && v > u.max * 0.75) v = 0;
+    if (v === u.max && value < u.max * 0.75 && value > 0) v = value;   // 逆向きの飛び越しは無視
+    value = Math.max(0, Math.min(u.max, v));
+    draw();
+  }
+  dial.addEventListener("pointerdown", function (e) {
+    if (running) return;
+    if (paused) leavePause();   // 止めている間に円盤をさわったら、新しく合わせ直す
+    dragging = true; dial.setPointerCapture(e.pointerId);
+    // 最初のタップは近い値に飛ばしてよいので、つなぎ目の補正を一度外す
+    var keep = value; value = -1; setFromEventFirst(e, keep);
+  });
+  function setFromEventFirst(e, keep) {
+    var r = dial.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var ang = Math.atan2(e.clientX - cx, -(e.clientY - cy));
+    if (ang < 0) ang += 2 * Math.PI;
+    var u = UNITS[unit];
+    value = Math.round(ang / (2 * Math.PI) * u.max / u.step) * u.step;
+    if (value === 0 && keep > u.max * 0.5) value = u.max;
+    draw();
+  }
+  dial.addEventListener("pointermove", function (e) { if (dragging && !running) setFromEvent(e); });
+  function endDrag() { dragging = false; }
+  dial.addEventListener("pointerup", endDrag);
+  dial.addEventListener("pointercancel", endDrag);
+
+  // --- 単位 ---
+  document.getElementById("units").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b || running) return;
+    var nu = b.getAttribute("data-u"); if (nu === unit) return;
+    // 同じ長さ（秒）をなるべく保つ。入らなければ上限に丸める
+    var sec = value * UNITS[unit].mul;
+    unit = nu;
+    var u = UNITS[unit];
+    value = Math.min(u.max, Math.round(sec / u.mul / u.step) * u.step);
+    if (value <= 0) value = u.step * (unit === "hour" ? 4 : 1);   // 0のままにしない（1時間／1分／1秒）
+    Array.prototype.forEach.call(document.querySelectorAll("#units button"), function (x) { x.classList.toggle("on", x === b); });
+    build();
+  });
+
+  // --- 音 ---
+  var ac = null;
+  function beep() {
+    try {
+      if (!ac) return;
+      for (var i = 0; i < 3; i++) {
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.value = 880;
+        var t0 = ac.currentTime + i * 0.35;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
+        o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.3);
+      }
+    } catch (e) {}
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
+  }
+
+  // --- スタート／止める ---
+  var wake = null;
+  function keepAwake() { try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { wake = w; }, function () {}); } catch (e) {} }
+  function release() { try { if (wake) { wake.release(); wake = null; } } catch (e) {} }
+
+  function tick() {
+    remainSec = (endAt - Date.now()) / 1000;     // 時刻の差で数えるので、裏に回っても狂わない
+    if (remainSec <= 0) { finish(); return; }
+    draw();
+    raf = requestAnimationFrame(tick);
+  }
+  function finish() {
+    cancelAnimationFrame(raf);
+    running = false; remainSec = 0;
+    document.body.classList.remove("running");
+    document.body.classList.add("done");
+    release(); beep();
+    value = 0; draw();
+    goBtn.textContent = "もう一度"; goBtn.classList.remove("stop");
+    lastSet = lastSet || 0;
+    setTimeout(function () { document.body.classList.remove("done"); }, 3800);
+  }
+  var lastSet = 0;
+  function leavePause() {
+    paused = false; remainSec = 0;
+    document.body.classList.remove("paused");
+    resetBtn.hidden = true; goBtn.textContent = "スタート";
+  }
+  resetBtn.addEventListener("click", function () {   // 最初に合わせた時間に戻す
+    leavePause();
+    value = lastSet > 0 ? lastSet : value;
+    draw();
+  });
+  goBtn.addEventListener("click", function () {
+    if (running) {                                // 止める：その場で一時停止（残りは保つ）
+      remainSec = Math.max(0, (endAt - Date.now()) / 1000);
+      cancelAnimationFrame(raf);
+      running = false; paused = true;
+      document.body.classList.remove("running"); document.body.classList.add("paused");
+      goBtn.textContent = "再開"; goBtn.classList.remove("stop"); resetBtn.hidden = false;
+      release(); draw(); return;
+    }
+    if (paused) {                                 // 再開：残りから続ける
+      paused = false; resetBtn.hidden = true;
+      document.body.classList.remove("paused");
+    } else {
+      if (value <= 0) value = lastSet > 0 ? lastSet : UNITS[unit].step;   // 終わった後の「もう一度」は前の長さに戻す
+      lastSet = value;
+      remainSec = value * UNITS[unit].mul;
+    }
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (ac && ac.state === "suspended") ac.resume();
+    document.body.classList.remove("done");
+    running = true;
+    endAt = Date.now() + remainSec * 1000;
+    document.body.classList.add("running");
+    goBtn.textContent = "止める"; goBtn.classList.add("stop");
+    keepAwake();
+    raf = requestAnimationFrame(tick);
+  });
+  document.addEventListener("visibilitychange", function () { if (running && document.visibilityState === "visible") { release(); keepAwake(); } });
+
+  build();
+})();
+</script>
+</body>
+</html>
