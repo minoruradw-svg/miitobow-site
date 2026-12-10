@@ -1,0 +1,21 @@
+{
+  "name": "ととのえ喫茶",
+  "short_name": "ととのえ喫茶",
+  "start_url": "/totonoe/app/",
+  "scope": "/totonoe/",
+  "display": "browser",
+  "background_color": "#101c22",
+  "theme_color": "#101c22",
+  "icons": [
+    {
+      "src": "/totonoe/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/totonoe/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

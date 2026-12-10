@@ -1,0 +1,21 @@
+{
+  "name": "全国のバスマップ",
+  "short_name": "バスマップ",
+  "start_url": "/bus/",
+  "scope": "/bus/",
+  "display": "browser",
+  "background_color": "#e3f8df",
+  "theme_color": "#0f8a7e",
+  "icons": [
+    {
+      "src": "/bus/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/bus/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
