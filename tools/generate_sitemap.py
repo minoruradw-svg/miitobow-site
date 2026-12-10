@@ -47,6 +47,8 @@ STATIC_PAGES = [
     ("/reading", "reading.html", "0.6"),
     ("/made", "made.html", "0.6"),
     ("/room/", "room/index.html", "0.5"),
+    ("/about/", "about/index.html", "0.3"),
+    ("/policy/", "policy/index.html", "0.2"),
     ("/support", "support.html", "0.3"),
     ("/android", "android.html", "0.5"),
     ("/android-en", "android-en.html", "0.4"),
@@ -108,6 +110,7 @@ def content_signature(data, article=True):
     desc = (re.search(r"""<meta[^>]+name=["']description["'][^>]*content=["'](.*?)["']""", t, re.S | re.I) or [None, ""])[1]
     if article:
         t = _RELATED_RE.sub(" ", t)
+        t = re.sub(r'<footer class="site-links".*?</footer>', " ", t, flags=re.S)  # 共通リンクは本文ではない
     t = re.sub(r"<!--.*?-->|<script.*?</script>|<style.*?</style>", " ", t, flags=re.S | re.I)
     t = html.unescape(re.sub(r"<[^>]+>", " ", t))
     t = re.sub(r"\s+", "", t)

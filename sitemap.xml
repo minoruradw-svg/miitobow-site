@@ -2723,4 +2723,12 @@
     <loc>https://miitobow.com/totonoe/</loc>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://miitobow.com/about/</loc>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://miitobow.com/policy/</loc>
+    <priority>0.2</priority>
+  </url>
 </urlset>
