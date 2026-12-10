@@ -110,6 +110,7 @@ def content_signature(data, article=True):
     desc = (re.search(r"""<meta[^>]+name=["']description["'][^>]*content=["'](.*?)["']""", t, re.S | re.I) or [None, ""])[1]
     if article:
         t = _RELATED_RE.sub(" ", t)
+        t = re.sub(r'<p class="pr-date[^"]*".*?</p>', " ", t, flags=re.S)  # 公開日の表示は本文の更新に数えない
         t = re.sub(r'<footer class="site-links".*?</footer>', " ", t, flags=re.S)  # 共通リンクは本文ではない
     t = re.sub(r"<!--.*?-->|<script.*?</script>|<style.*?</style>", " ", t, flags=re.S | re.I)
     t = html.unescape(re.sub(r"<[^>]+>", " ", t))
