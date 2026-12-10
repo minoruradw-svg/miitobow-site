@@ -115,6 +115,16 @@
   .seg input:checked+span{background:var(--amber); color:var(--ink)}
   .seg input:focus-visible+span{outline:3px solid #ffd9a8; outline-offset:2px}
   .tone p{margin:6px 0 0; font-size:12px; color:var(--sub)}
+  .lamp .seg{grid-template-columns:repeat(4,1fr)}
+  .lamp{margin:0}
+  .hint.warn{color:#ffd9a8; font-size:13px}
+  #lampSliders .switch{margin:0}
+  #lampSliders{margin-top:12px}
+  /* 光を置いている間は、写真をなぞると光が動く（見比べの線は隠す） */
+  .compare.placing{cursor:move; touch-action:none}
+  .compare.placing .bar,.compare.placing .knob,.compare.placing .tag{display:none}
+  .compare.placing canvas{max-height:52vh}
+  .compare.placing canvas.after{max-height:none}
   .switch input{width:22px; height:22px; accent-color:var(--amber)}
   .reset{display:block; margin:0 auto; min-height:44px; background:none; border:0; color:var(--sub); text-decoration:underline; cursor:pointer; font:inherit; font-size:13px}
 
@@ -152,7 +162,33 @@
         <span class="tag r">加工前</span>
       </div>
     </div>
-    <p class="hint">写真を左右になぞると見比べられます</p>
+    <p class="hint" id="hint">写真を左右になぞると見比べられます</p>
+
+    <div class="panel">
+      <fieldset class="tone lamp">
+        <legend>窓の明かり</legend>
+        <div class="seg">
+          <label><input type="radio" name="lamp" value="" id="lampOff" checked><span>なし</span></label>
+          <label><input type="radio" name="lamp" value="window"><span>窓</span></label>
+          <label><input type="radio" name="lamp" value="grid"><span>格子</span></label>
+          <label><input type="radio" name="lamp" value="bands"><span>帯</span></label>
+        </div>
+        <p>無地の壁が写っている写真に向いています。</p>
+      </fieldset>
+      <div id="lampSliders" hidden>
+        <label class="row" for="lampStrength"><span>明かりの強さ</span><output id="lampStrengthOut"></output></label>
+        <input type="range" id="lampStrength" min="10" max="100" value="85">
+        <label class="row" for="lampSize"><span>大きさ</span><output id="lampSizeOut"></output></label>
+        <input type="range" id="lampSize" min="40" max="200" value="100">
+        <label class="row" for="lampAngle"><span>角度</span><output id="lampAngleOut"></output></label>
+        <input type="range" id="lampAngle" min="-60" max="60" value="0">
+        <div id="lampSpreadRow">
+          <label class="row" for="lampSpread"><span>明かりの広がり</span><output id="lampSpreadOut"></output></label>
+          <input type="range" id="lampSpread" min="-100" max="100" step="10" value="0">
+        </div>
+        <label class="row switch"><span>写真全体に入れる</span><input type="checkbox" id="lampAll"></label>
+      </div>
+    </div>
 
     <div class="panel">
       <label class="row switch"><span>明るさを自動調整</span><input type="checkbox" id="auto" checked></label>
@@ -183,11 +219,23 @@
 </main>
 
 <script src="tone.js?v=3"></script>
+<script src="light.js?v=1"></script>
 <script>
 (function () {
   'use strict';
   var PREVIEW_EDGE = 1400, EXPORT_EDGE = 4096, STRIP = 64;
-  var T = window.CafeTone;
+  var T = window.CafeTone, L = window.CafeLight;
+  var LAMP_HOME = { x: 0.5, y: 0.38 };
+  var LAMP_BLUR = 0.35, LAMP_SLIDERS = ['lampStrength', 'lampSize', 'lampAngle'];
+  var HINT = {
+    compare: '写真を左右になぞると見比べられます',
+    all: '写真をなぞると、明かりを動かせます',
+    wait: '壁を探しています…',
+    wall: '壁に明かりを入れました。なぞると動かせます。違う時は壁を押してください',
+    search: '明かりを入れられる壁が見つかりませんでした。無地の壁を押してみてください',
+    dark: 'この壁は暗すぎて、明かりを入れられません。ほかの壁を押してください',
+    miss: 'ここには入れにくいようです。ほかの壁を押すか、「写真全体に入れる」をお試しください'
+  };
   function $(id) { return document.getElementById(id); }
 
   var source = null;       // 読み込んだ <img>
@@ -201,6 +249,12 @@
   var frame = 0;
   var ready = null;        // 保存できる状態の File
   var split = 0.5;
+  var graded = null;       // 色の加工まで済んだプレビュー画素（光を動かす間は作り直さない）
+  var baseData = null;     // 初期設定で加工した画素。壁はここから探す（色の設定を変えても範囲がぶれない）
+  var wallSeed = null;     // 指で指定した壁の位置（null は自動）
+  var found = null;        // findWall の結果
+  var wallToneCache = null;
+  var lampAt = { x: LAMP_HOME.x, y: LAMP_HOME.y };
 
   var shareProbe = typeof File === 'function' ? new File([new Blob(['x'])], 'x.jpg', { type: 'image/jpeg' }) : null;
   var useShare = !!(navigator.canShare && shareProbe && navigator.canShare({ files: [shareProbe] }) &&
@@ -233,6 +287,48 @@
     };
   }
 
+  function lampShape() { return document.querySelector('input[name=lamp]:checked').value; }
+  function setHint(key) {
+    var el = $('hint');
+    if (el.textContent !== HINT[key]) el.textContent = HINT[key];
+    el.classList.toggle('warn', key === 'search' || key === 'dark' || key === 'miss');
+  }
+  /* いまの設定の光を返す。壁が使えない時は null（光を入れない）。graded を作ったあとで呼ぶ */
+  function lamp() {
+    var shape = lampShape();
+    if (!shape) { setHint('compare'); return null; }
+    var light = {
+      shape: shape, x: lampAt.x, y: lampAt.y,
+      strength: $('lampStrength').value / 100,
+      size: $('lampSize').value / 100,
+      angle: +$('lampAngle').value,
+      blur: LAMP_BLUR,
+      wall: null
+    };
+    if ($('lampAll').checked) {
+      light.strength *= 0.75;   // 全体に当てる時は、同じ目盛りでも弱める
+      setHint('all');
+      return light;
+    }
+    var w = previewData.width, h = previewData.height;
+    if (!found) { found = L.findWall(baseData, w, h, wallSeed, $('lampSpread').value / 100); wallToneCache = null; }
+    // 自信がない範囲は、指で指定した時だけ使う
+    if (!(found.status === 'ok' || (found.status === 'weak' && wallSeed))) {
+      setHint(!wallSeed ? 'search' : found.status === 'dark' ? 'dark' : 'miss');
+      return null;
+    }
+    if (!wallToneCache) wallToneCache = L.wallTone(found.wall, graded, w, h);
+    light.wall = { mask: found.wall, tone: wallToneCache };
+    setHint('wall');
+    return light;
+  }
+  function makeGraded() {
+    if (graded) return;
+    graded = new Uint8ClampedArray(previewData.data);
+    T.applyStrip(graded, previewData.width, previewData.height, 0, settings());
+    wallToneCache = null;
+  }
+
   function setSplit(v) {
     split = Math.min(1, Math.max(0, v));
     var pct = split * 100;
@@ -246,21 +342,48 @@
     frame = 0;
     if (!previewData) return;
     var w = previewData.width, h = previewData.height;
-    var copy = new ImageData(new Uint8ClampedArray(previewData.data), w, h);
-    T.applyStrip(copy.data, w, h, 0, settings());
+    makeGraded();
+    var copy = new ImageData(new Uint8ClampedArray(graded), w, h);
+    L.applyStrip(copy.data, w, h, 0, lamp());
     var canvas = $('after');
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     canvas.getContext('2d').putImageData(copy, 0, 0);
   }
 
+  function schedulePreview() {
+    // 押した表示が画面に出てから計算する（先に計算すると、反応がないように見える）
+    if (!frame) frame = requestAnimationFrame(function () { setTimeout(renderPreview, 0); });
+  }
+
+  function lampChanged() {
+    var on = !!lampShape();
+    var angle = +$('lampAngle').value;
+    $('lampStrengthOut').textContent = $('lampStrength').value + '%';
+    $('lampSizeOut').textContent = $('lampSize').value + '%';
+    $('lampAngleOut').textContent = (angle > 0 ? '+' : '') + angle + '°';
+    var spread = +$('lampSpread').value;
+    $('lampSpreadOut').textContent = spread === 0 ? 'ふつう' : (spread > 0 ? 'ひろく ' : 'せまく ') + Math.abs(spread / 10);
+    $('lampSpreadRow').hidden = $('lampAll').checked;
+    $('lampSliders').hidden = !on;
+    if (on !== $('compare').classList.contains('placing')) {
+      $('compare').classList.toggle('placing', on);
+      $('compare').setAttribute('aria-label', on ? '明かりの位置' : '加工前と加工後の境目');
+      setSplit(on ? 1 : 0.5);
+    }
+    if (on && !found && !$('lampAll').checked) setHint('wait');
+    $('status').textContent = '';
+    invalidateExport();
+    schedulePreview();
+  }
+
   function changed() {
+    graded = null;
     $('strengthOut').textContent = $('strength').value + '%';
     var ev = $('exposure').value / 10;
     $('exposureOut').textContent = (ev >= 0 ? '+' : '') + ev.toFixed(1);
     $('status').textContent = '';
     invalidateExport();
-    // 押した表示が画面に出てから計算する（先に計算すると、反応がないように見える）
-    if (!frame) frame = requestAnimationFrame(function () { setTimeout(renderPreview, 0); });
+    schedulePreview();
   }
 
   /* 保存ボタンを押した瞬間に共有画面を出せるよう、書き出しは先に済ませておく */
@@ -275,7 +398,8 @@
 
   function buildExport(id) {
     var size = fit(source.naturalWidth, source.naturalHeight, EXPORT_EDGE);
-    var opts = settings();
+    makeGraded();
+    var opts = settings(), light = lamp();
     var canvas = document.createElement('canvas');
     var ctx;
     var y = 0;
@@ -293,6 +417,7 @@
         var h = Math.min(STRIP, size.h - y);
         var part = ctx.getImageData(0, y, size.w, h);
         T.applyStrip(part.data, size.w, size.h, y, opts);
+        L.applyStrip(part.data, size.w, size.h, y, light);
         ctx.putImageData(part, 0, y);
         y += h;
         if (y < size.h) { setTimeout(step, 0); return; }
@@ -348,18 +473,25 @@
         previewData = ctx.getImageData(0, 0, size.w, size.h);
       } catch (e) { $('status').textContent = '写真を読み込めませんでした。'; return; }
       source = img;
+      graded = null;
+      found = null;
+      wallSeed = null;
+      lampAt = { x: LAMP_HOME.x, y: LAMP_HOME.y };
       look = T.analyze(previewData.data);
       var normal = new Uint8ClampedArray(previewData.data);
       T.applyStrip(normal, previewData.width, previewData.height, 0,
         { strength: T.DEFAULTS.strength, ev: look.ev, depth: look.depth, rescue: look.rescue, ease: look.ease });
       deepTable = T.deepCurve(normal);
+      baseData = normal;
       $('deepNote').hidden = look.depth >= 0.15;
       fileBase = (file.name || 'photo').replace(/\.[^.]*$/, '') || 'photo';
       document.body.classList.remove('start');
       $('empty').hidden = true;
       $('editor').hidden = false;
       $('status').textContent = '';
+      $('compare').classList.remove('placing');
       setSplit(0.5);
+      lampChanged();
       renderPreview();
       changed();
     };
@@ -417,28 +549,75 @@
     $('soft').checked = true;
     $('strength').value = T.DEFAULTS.strength * 100;
     $('exposure').value = T.DEFAULTS.exposure * 10;
+    $('lampOff').checked = true;
+    LAMP_SLIDERS.concat('lampSpread').forEach(function (id) { $(id).value = $(id).defaultValue; });
+    $('lampAll').checked = false;
+    wallSeed = null;
+    found = null;
+    lampAt = { x: LAMP_HOME.x, y: LAMP_HOME.y };
+    lampChanged();
     changed();
   });
+  LAMP_SLIDERS.forEach(function (id) { $(id).addEventListener('input', lampChanged); });
+  $('lampSpread').addEventListener('input', lampChanged);
+  $('lampSpread').addEventListener('change', function () { found = null; lampChanged(); });
+  $('lampAll').addEventListener('change', lampChanged);
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=lamp]'), function (el) { el.addEventListener('change', lampChanged); });
   ['strength', 'exposure'].forEach(function (id) { $(id).addEventListener('input', changed); });
   $('auto').addEventListener('change', changed);
   $('soft').addEventListener('change', changed);
   $('deep').addEventListener('change', changed);
 
   var compare = $('compare');
-  function fromPointer(e) {
+  var grab = null;   // 光をつかんだ時の指の位置。少しも動かさず離せば「壁を押した」
+  var TAP_SLOP = 8;
+  function pointerAt(e) {
     var box = compare.getBoundingClientRect();
-    setSplit((e.clientX - box.left) / box.width);
+    return { x: (e.clientX - box.left) / box.width, y: (e.clientY - box.top) / box.height };
+  }
+  function moveLamp(x, y) {
+    lampAt = { x: Math.min(1.2, Math.max(-0.2, x)), y: Math.min(1.2, Math.max(-0.2, y)) };
+    invalidateExport();
+    schedulePreview();
   }
   compare.addEventListener('pointerdown', function (e) {
     compare.setPointerCapture(e.pointerId);
-    fromPointer(e);
+    var p = pointerAt(e);
+    if (!lampShape()) { setSplit(p.x); return; }
+    if (e.isPrimary && e.button === 0) {
+      grab = { id: e.pointerId, dx: lampAt.x - p.x, dy: lampAt.y - p.y, x: e.clientX, y: e.clientY, moved: false };
+    }
   });
   compare.addEventListener('pointermove', function (e) {
-    if (compare.hasPointerCapture(e.pointerId)) fromPointer(e);
+    if (!compare.hasPointerCapture(e.pointerId)) return;
+    var p = pointerAt(e);
+    if (!lampShape()) setSplit(p.x);
+    else if (grab && grab.id === e.pointerId) {
+      if (!grab.moved && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < TAP_SLOP) return;
+      grab.moved = true;
+      moveLamp(p.x + grab.dx, p.y + grab.dy);
+    }
   });
+  compare.addEventListener('pointerup', function (e) {
+    if (!grab || grab.id !== e.pointerId) return;
+    var tapped = !grab.moved;
+    grab = null;
+    if (!tapped || !lampShape() || $('lampAll').checked) return;
+    var p = pointerAt(e);
+    wallSeed = { x: Math.min(1, Math.max(0, p.x)), y: Math.min(1, Math.max(0, p.y)) };
+    found = null;
+    setHint('wait');
+    invalidateExport();
+    schedulePreview();
+  });
+  compare.addEventListener('pointercancel', function () { grab = null; });
   compare.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowLeft') { setSplit(split - 0.05); e.preventDefault(); }
-    if (e.key === 'ArrowRight') { setSplit(split + 0.05); e.preventDefault(); }
+    var step = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, -0.05], ArrowDown: [0, 0.05] }[e.key];
+    if (!step) return;
+    if (lampShape()) moveLamp(lampAt.x + step[0], lampAt.y + step[1]);
+    else if (step[0]) setSplit(split + step[0]);
+    else return;
+    e.preventDefault();
   });
 
   document.addEventListener('dragover', function (e) { e.preventDefault(); $('empty').classList.add('drag'); });
