@@ -42,7 +42,7 @@
   <ul>
     <li><strong>アカウント情報</strong>：Appleでサインインすると、Appleから、ユーザーを区別する番号と、（あなたが許可した場合は）名前が渡されます。本アプリが使うのは、ユーザーを区別する番号と、パーティで相手に表示する<strong>表示名</strong>です。本アプリは、メールアドレスを求めず、保存もしません。</li>
     <li><strong>パーティの情報</strong>：所属するパーティ、パーティの招待コード（24時間で無効になります）。</li>
-    <li><strong>パーティで共有する予定</strong>：「パーティ相手にも見せる」を選んだ予定の、タイトル・日付・時刻・だれの予定か（予定の作成・変更の記録を含みます）。「自分だけ」の予定は、サーバーに送りません。パーティ相手が読めるのは、同じパーティの人だけです。パーティから抜けた時やパーティを消した時は、そのパーティの予定も、サーバーから消えます。</li>
+    <li><strong>パーティで共有する予定</strong>：「パーティ相手にも見せる」を選んだ予定の、タイトル・日付・時刻・だれの予定か（予定の作成・変更の記録を含みます）。「自分だけ」の予定は、サーバーに送りません。この予定を読めるのは、同じパーティの人だけです。パーティから抜けた時やパーティを消した時は、そのパーティの予定も、サーバーから消えます。</li>
     <li><strong>おねがい・パーティクエストのやりとり</strong>：タイトル・内容・期限・状態の履歴、お礼のスタンプと、そこに添える短いひとこと。</li>
     <li><strong>通報・ブロックの記録</strong>：相手を通報・ブロックした場合の記録（通報は運営だけが読みます。ブロックしたことは相手に伝えません）。</li>
     <li><strong>通知用の端末の識別子（プッシュ通知トークン）</strong>：相手からのおねがいなどを、通知でお知らせするため。</li>
@@ -139,11 +139,12 @@
   <ul>
     <li><strong>Account information</strong>: When you sign in with Apple, Apple provides an identifier that distinguishes you and, if you allow it, your name. The App uses the identifier and a <strong>display name</strong> shown to the other party members. The App does not request or store your email address.</li>
     <li><strong>Party information</strong>: the party you belong to and its invite code (valid for 24 hours).</li>
+    <li><strong>Events shared in the party</strong>: for events you choose to show to your party partner, the title, date, time and whose event it is (including a record of creating and changing them). Events set to "only me" are not sent to the server. Only members of the same party can read a shared event. When you leave a party or the party is deleted, its events are deleted from the server.</li>
     <li><strong>Requests and party quests</strong>: titles, contents, due dates, status history, and thank-you stamps with a short message.</li>
     <li><strong>Report and block records</strong>: records of reports and blocks you make (reports are read only by the operator; the other person is not told that you blocked them).</li>
     <li><strong>A device identifier for push notifications (push token)</strong>: to notify you of requests and similar events.</li>
     <li><strong>Subscription status</strong>: whether you have a paid plan, its expiry, the product, and whether it is a free trial.</li>
-    <li>Quests, the calendar, completion records, and the "note of the day" stay on your device even if you use the party feature. Only the requests and party quests you send are shared in the party.</li>
+    <li>Quests, the calendar, completion records, and the "note of the day" stay on your device even if you use the party feature. Only the requests and party quests you send, and the events you choose to show to your party partner, are shared in the party.</li>
   </ul>
   <h3>1-3. Records kept for abuse prevention, even after account deletion</h3>
   <p>To prevent gaining extra free sends by re-creating accounts, and to prevent brute-forcing invite codes, we keep an <strong>irreversible hash (SHA-256) derived from your Apple ID</strong> even after you delete your account. The original Apple ID is not stored, and the hash is not linked to request contents or names. For the same purpose, the number of sends used in the month, the sends earned by watching video ads, and the time and count of free-trial starts are also kept per hash (not to block use, but to notice abnormal usage). Report records are also kept after deletion for safety.</p>
