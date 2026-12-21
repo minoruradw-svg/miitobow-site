@@ -372,6 +372,20 @@ html[data-motion="paused"] .star{opacity:0;animation:none}
  ]
 }
 </script>
+<style>
+/* KEITO賞の導線 */
+.award-ban{display:flex;gap:.875rem;align-items:center;margin-top:1.375rem;max-width:30rem;padding:.75rem 1rem;border-radius:1.125rem;background:#D4F0A4;border:2px solid #18833F;box-shadow:0 5px 0 #18833F;text-decoration:none;color:#182923;transition:transform .15s}
+.award-ban:hover{transform:translateY(-2px)}
+.award-ban img{width:4.5rem;height:4.5rem;border-radius:.75rem;object-fit:cover;flex:none}
+.award-ban span{display:flex;flex-direction:column;flex:1;line-height:1.5;min-width:0}
+.award-ban small{font-size:.75rem}
+.award-ban b{font-size:clamp(1rem,4.6vw,1.25rem);color:#18833F;white-space:nowrap}
+.award-ban i{font-style:normal;font-weight:700;font-size:1.25rem;color:#18833F}
+.award-tag{display:inline-block;margin-top:.375rem;padding:.25rem .8rem;border-radius:99px;background:#18833F;color:#fff;font-size:.75rem;font-weight:700;text-decoration:none}
+@media (max-width:999px){.award-ban{order:5;max-width:none}}
+@media (max-width:400px){.award-ban{gap:.625rem;padding:.625rem .75rem}.award-ban img{width:3.5rem;height:3.5rem}.award-ban small{font-size:.6875rem}.award-ban i{font-size:1rem}}
+@media (max-width:340px){.award-ban b{font-size:.875rem}}
+</style>
 </head>
 <body>
 <div class="w-lp">
@@ -387,6 +401,7 @@ html[data-motion="paused"] .star{opacity:0;animation:none}
   <h1><span class="nb">「あったらいいな」を、</span><span class="nb"><em>動くカタチに。</em></span></h1>
   <p class="lead">非エンジニアからAIでアプリ開発。<br>毎日が少し便利になるアプリを作りながら、<br>成功も失敗も発信しています。</p>
   <div class="hero-cta"><a href="#w-translate" class="btn big">作ったアプリを見る ↓</a></div>
+  <a class="award-ban" href="/award/"><img src="images/award-thumb.jpg" width="240" height="240" alt=""><span><small><span class="nb">第8回北九州AI交流会</span> <span class="nb">AIコンテスト</span></small><b>KEITO賞を受賞しました</b><small>パパクエが選ばれました</small></span><i aria-hidden="true">→</i></a>
   <div class="entr-row"><a class="entr e1" href="#w-translate"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M21 38h6"/></svg><span>スクショで翻訳</span></a><a class="entr e2" href="#w-papakue"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 8h24v30a4 4 0 0 1-4 4H12"/><path d="M12 8a4 4 0 0 0-4 4v4h8"/><path d="M17 22l4 4 8-9"/></svg><span>パパクエ</span></a><a class="entr e3" href="#w-notes"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10h14a4 4 0 0 1 4 4v26a4 4 0 0 0-4-4H6z"/><path d="M42 10H28a4 4 0 0 0-4 4v26a4 4 0 0 1 4-4h14z"/></svg><span>開発の裏側</span></a><a class="entr e4" href="#w-contact"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 31c-4-3-6-6-6-11a13 13 0 0 1 26 0c0 5-2 8-6 11v4H17z"/><path d="M19 41h10M21 45h6"/></svg><span>制作相談</span></a></div>
   <button class="motion-btn" id="motion-btn" type="button">Ⅱ 動きを止める</button>
  </div>
@@ -406,7 +421,7 @@ html[data-motion="paused"] .star{opacity:0;animation:none}
    <div class="cta"><div class="btns stack"><a href="https://apps.microsoft.com/detail/9p1pzb8bkzlg" class="dl" target="_blank" rel="noopener" data-ev="start_translate_pc" data-target="windows" aria-label="スクショで翻訳 Windows版を Microsoft Store でダウンロード（新しいタブ）"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z" fill="currentColor"/></svg></span><span class="t"><b>Windows版をダウンロード</b><small>Microsoft Storeが開きます</small></span><span class="go"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 10H10v28h28V28M28 8h12v12M40 8L22 26"/></svg></span></a><div class="pair"><a href="https://play.google.com/store/apps/details?id=com.miitobow.screenshot_translator" class="dl half" target="_blank" rel="noopener" data-ev="start_translate_mobile" data-target="android" aria-label="スクショで翻訳 Android版を Google Play でダウンロード（新しいタブ）"><span class="t"><b>Android版</b><small>Google Playで入手</small></span><span class="go"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 10H10v28h28V28M28 8h12v12M40 8L22 26"/></svg></span></a><a href="https://apps.apple.com/jp/app/id6796209645" class="dl half" target="_blank" rel="noopener" data-ev="start_translate_mobile" data-target="ios" aria-label="スクショで翻訳 iPhone版を App Store でダウンロード（新しいタブ）"><span class="t"><b>iPhone版</b><small>App Storeで入手</small></span><span class="go"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 10H10v28h28V28M28 8h12v12M40 8L22 26"/></svg></span></a></div></div><p class="more">使い方・画面をくわしく見る：<a href="https://miitobow.com/windows/" data-ev="start_translate_page_pc">Windows版</a>／<a href="https://miitobow.com/android" data-ev="start_translate_page_mobile">スマホ版</a></p></div>
   </article>
   <article id="w-papakue" class="acard pq">
-   <div class="app-top"><img src="images/w/icon_papakue.webp" width="192" height="192" alt="パパクエのアイコン" class="appicon" loading=lazy decoding="async"><div><p class="mini">iPhoneアプリ</p><h3>パパクエ</h3></div></div>
+   <div class="app-top"><img src="images/w/icon_papakue.webp" width="192" height="192" alt="パパクエのアイコン" class="appicon" loading=lazy decoding="async"><div><p class="mini">iPhoneアプリ</p><h3>パパクエ</h3><a class="award-tag" href="/award/">KEITO賞受賞 くわしく見る →</a></div></div>
    <p class="hl"><span class="nb">毎日のやることを、</span><span class="nb"><em>小さなクエスト</em>に。</span></p>
    <p class="sub">日常のTODOを、ゲーム感覚で楽しく管理。</p>
    <div class="pqs"><figure><div class="phone "><img src="images/w/pq_home.webp" alt="パパクエのホーム画面「今日の冒険」" class="" loading=lazy decoding="async"></div><figcaption>今日の冒険</figcaption></figure><figure><div class="phone "><img src="images/w/pq_board.webp" alt="パパクエのクエストボード（巻物）" class="" loading=lazy decoding="async"></div><figcaption>巻物のクエスト</figcaption></figure><figure><div class="phone "><img src="images/w/pq_lock.webp" alt="ロック画面のクエスト追加ウィジェット" class="" loading=lazy decoding="async"></div><figcaption>ロック画面から追加</figcaption></figure></div>

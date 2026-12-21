@@ -65,6 +65,7 @@ STATIC_PAGES = [
     ("/windows/", "windows/index.html", "0.7"),
     ("/tanka/", "tanka/index.html", "0.7"),
     ("/papakue/", "papakue/index.html", "0.7"),
+    ("/award/", "award/index.html", "0.6"),
     ("/totonoe/", "totonoe/index.html", "0.6"),
 ]
 
