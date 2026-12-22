@@ -413,7 +413,7 @@ footer a:hover { color: var(--ink); text-decoration: underline; }
   <div class="pin"><div class="card qwrap">
     <h2 class="sr">毎日のやることが、クエストになる。買い物も、筋トレも、洗濯も。名前をつけるだけで、巻物のクエストに。達成すると、ハンコが残ります。</h2>
     <div class="qa" aria-hidden="true"><span class="qh">毎日のやることが、<br>クエストになる。</span><span class="qs1">名前をつけるだけ。</span><span class="qs2">達成すると、ハンコが残る。</span></div>
-    <p class="qnote">カードはアプリの画面を再現したイメージです。</p>
+    <p class="qnote">カードは実際のアプリの画面です（予定やクエストは見本のデータです）。</p>
   </div></div>
 </section>
 
@@ -454,25 +454,33 @@ footer a:hover { color: var(--ink); text-decoration: underline; }
   <div class="calendar-pin">
     <div class="cs">
       <p class="cs-no" id="calendarTitle">CALENDAR</p>
-      <ol class="cs-dots" aria-hidden="true"><li class="on"></li><li></li><li></li><li></li></ol>
+      <ol class="cs-dots" aria-hidden="true"><li class="on"></li><li></li><li></li><li></li><li></li></ol>
       <div class="cs-stage">
-        <div class="cs-slide cur">
-          <h2><span class="nb">予定が、</span><span class="nb">ひと月にならぶ</span></h2>
-          <div class="cs-month"><p>12月</p><div class="cs-week"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div><div class="cs-grid"><span class="out">30</span><span>1<i class="g"></i><i class="b"></i></span><span>2<i class="p"></i></span><span>3<i class="b"></i></span><span>4<i class="g"></i></span><span>5<i class="p"></i><i class="y"></i></span><span>6</span><span>7<i class="b"></i></span><span>8<i class="p"></i><i class="g"></i></span><span>9<i class="y"></i></span><span>10<i class="g"></i></span><span>11<i class="p"></i></span><span>12<i class="y"></i><i class="b"></i></span><span>13</span><span>14<i class="g"></i><i class="p"></i></span><span>15<i class="b"></i></span><span>16<i class="y"></i></span><span>17<i class="g"></i></span><span>18<i class="b"></i><i class="p"></i></span><span>19<i class="p"></i></span><span>20</span><span>21<i class="y"></i></span><span>22<i class="b"></i><i class="g"></i></span><span>23<i class="p"></i></span><button type="button" class="cs-24" data-next="0" aria-label="12月24日を開く">24<em>ケーキ</em><u></u></button><span>25</span><span>26<i class="g"></i></span><span>27</span><span>28<i class="b"></i></span><span>29<i class="p"></i><i class="g"></i></span><span>30</span><span>31<i class="y"></i></span><span class="out">1</span><span class="out">2</span><span class="out">3</span></div></div>
+        <div class="rp-txt">
+          <div class="cs-heads">
+            <h2 class="cs-h cur"><span class="nb">予定が、</span><span class="nb">ひと月にならぶ</span></h2>
+            <h2 class="cs-h"><span class="nb">日付を押すと、</span><span class="nb">その日が見える</span></h2>
+            <h2 class="cs-h"><span class="nb">予定をひらくと、</span><span class="nb">クエストにもできる</span></h2>
+            <h2 class="cs-h"><span class="nb">名前を決めて、</span><span class="nb">「クエストにする」</span></h2>
+            <h2 class="cs-h"><span class="nb">予定は残したまま、</span><span class="nb">クエストが増える</span></h2>
+          </div>
+          <p class="cs-small" id="rpCap"></p>
+          <button type="button" class="cs-again" id="calAgain" hidden>↺ もう一度見る</button>
         </div>
-        <div class="cs-slide">
-          <h2><span class="nb">日付を押すと、</span><span class="nb">その日が見える</span></h2>
-          <div class="cs-day"><p>12月24日</p><div class="cs-item me"><b>ケーキ</b><small>17:00　自分</small></div><div class="cs-item me"><b>ディナー</b><small>19:00　自分</small></div></div>
-        </div>
-        <div class="cs-slide">
-          <h2><span class="nb">パーティの予定も、</span><span class="nb">ここに</span></h2>
-          <div class="cs-day"><p>12月24日</p><div class="cs-item pa new"><b>買い出し</b><small>10:00　パパ</small></div><div class="cs-item me"><b>ケーキ</b><small>17:00　自分</small></div><div class="cs-item me"><b>ディナー</b><small>19:00　自分</small></div></div>
-          <p class="cs-small">共有には、ふたりともiPhoneとパパクエが必要です。</p>
-        </div>
-        <div class="cs-slide">
-          <h2 class="cs-long"><span class="nb">予定は、今日やること</span><span class="nb">（クエスト）にもできる</span></h2>
-          <div class="cs-quest"><div class="cs-chip">17:00　ケーキ</div><div class="cs-scroll"><img src="assets/scroll.webp" alt="" width="520" height="520"><div><small>予定から作った今日のクエスト</small><strong>ケーキ</strong><span>受注</span></div></div></div>
-          <button type="button" class="cs-again" id="calAgain">↺ もう一度見る</button>
+        <div class="rp-wrap">
+          <div class="rp" id="rp" data-v="0" aria-hidden="true"><div class="rp-in">
+            <img class="rp-i f0 on" src="assets/app/flow0_calendar_before.webp" alt="" width="1170" height="2532">
+            <img class="rp-i f1d" src="assets/app/flow1_day_sheet.webp" alt="" width="1170" height="2532">
+            <img class="rp-i f1s" src="assets/app/flow1_day_sheet.webp" alt="" width="1170" height="2532">
+            <img class="rp-i f2d" src="assets/app/flow2_event_opened.webp" alt="" width="1170" height="2532">
+            <img class="rp-i f2s" src="assets/app/flow2_event_opened.webp" alt="" width="1170" height="2532">
+            <img class="rp-i f3d" src="assets/app/flow3_dialog.webp" alt="" width="1170" height="2532">
+            <img class="rp-i f3p" src="assets/app/flow3_dialog.webp" alt="" width="1170" height="2532">
+            <img class="rp-i f4a" src="assets/app/flow4a_event_after.webp" alt="" width="1170" height="2532">
+            <img class="rp-i f4b" src="assets/app/flow4b_day_sheet_after.webp" alt="" width="1170" height="2532">
+            <img class="rp-i f4c" src="assets/app/flow4c_calendar_after.webp" alt="" width="1170" height="2532">
+            <button type="button" class="rp-tap" id="rpTap" aria-label="ここを押す"></button>
+          </div></div>
         </div>
       </div>
       <div class="cs-bottom">
@@ -480,7 +488,7 @@ footer a:hover { color: var(--ink); text-decoration: underline; }
         <button type="button" class="cs-btn" id="calNext">24日を押してみる</button>
         <p class="cs-go" id="calGo" hidden>下にスクロール ↓</p>
       </div>
-      <p class="cs-note">アプリの画面を再現したイメージです。</p>
+      <p class="cs-note">実際のアプリの画面です（予定やクエストは見本のデータです）。</p>
       <p id="calStatus" class="sr" role="status" aria-live="polite"></p>
     </div>
   </div>
@@ -1039,8 +1047,8 @@ html.locked { overflow: hidden !important; overscroll-behavior: none; touch-acti
 html.locked body { overscroll-behavior: none; touch-action: none; }
 html.lockfix body { position: fixed; left: 0; right: 0; width: 100%; }
 </style>
-<link rel="stylesheet" href="calendar.css?v=20261222e">
-<script src="calendar.js?v=20261221i"></script>
+<link rel="stylesheet" href="calendar.css?v=20261223h">
+<script src="calendar.js?v=20261223d"></script>
 <script src="app.js?v=11-20261222s"></script>
 </body>
 </html>
