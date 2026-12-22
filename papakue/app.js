@@ -74,6 +74,7 @@
     const sy = scrollY = rawY();
     tops = chEls.map(e => e.getBoundingClientRect().top + sy); hs = chEls.map(e => e.offsetHeight);
     afterTop = $("after").getBoundingClientRect().top + sy;
+    if (window.papakueCalendar) window.papakueCalendar.measure();
     MB = {};
     { const hdr = M ? 56 : 64; G.sc = M ? Math.min((H - hdr - 84) / PH, .92 * W / PW) : Math.min(.82 * H / PH, 1.5); G.yc = M ? hdr + 8 + PH * G.sc / 2 : .5 * H + 24; }   // スマホの場面：主役が真ん中（PCは画面高の約84％）
     if (M) ["s2", "s3", "s4", "s5"].forEach(id => { const c = cards[IDX[id]]; MB[id] = 76 + (c ? c.offsetHeight : 180); });
@@ -166,7 +167,7 @@
   const vReq = () => (scrollY > tops[IDX.s5] - H) ? 1 : STG.s4.v;
   const phWin = (u, id) => { const w = WIN[id]; return o4(seg(u, w.ph[0], w.ph[1])) * (1 - sm(seg(u, w.out, 1))); };
   function scene45(o, u, id) { const w = WIN[id], a = o4(seg(u, w.ph[0], w.ph[1])), k = a * (1 - sm(seg(u, w.out, 1))); o.p1op *= k; o.p2op *= k; o.cy += (1 - a) * .28 * H; o.ca = 0; return o; }
-  const FN = { s2: S2, demo: DEMO, s3: S3, s4: u => scene45(S4(vReq()), u, "s4"), s5: u => scene45(S5(STG.s5.v), u, "s5"), bed: OUT, s6: OUT, s7: OUT };
+  const FN = { cal: DEMO, s2: S2, demo: DEMO, s3: S3, s4: u => scene45(S4(vReq()), u, "s4"), s5: u => scene45(S5(STG.s5.v), u, "s5"), bed: OUT, s6: OUT, s7: OUT };
   function mix(a, b, t) { const o = {}; for (const k in a) o[k] = lerp(a[k], b[k], t); return o; }
   function globalState() {
     const first = tops[0] - H;
@@ -232,8 +233,8 @@
     const p2 = pin("s2"), p3 = pin("s3"), p4 = vReq(), p5 = STG.s5.v, u4 = pin("s4"), u5 = pin("s5"), ib0 = IDX.bed, ub = clamp((scrollY - (tops[ib0] - .8 * H)) / Math.max(1, hs[ib0] - H + 1.4 * H));
     // ---- S2：スマホ画面から巻物が浮かび、ほどけ、奥行きをもって広がり、1本に巻き戻る ----
     const cam = { cx: S.cx, cy: S.cy };
-    qcs.forEach((c, i) => { const g = (M ? S2M : S2P)[i], k = o4(seg(p2, .04 + .20 * i, .18 + .20 * i)), ku = sm(seg(k, 0, .3)), Hs = M ? 1 : clamp(H / 900, .8, 1.3), PWs = PW * G.sc;
-      const fxp = M ? g.x : g.side * (PWs / 2 + 115 * g.sc * Hs - 95), fyp = M ? g.y : g.y * Hs, x = lerp(0, fxp, k), y = lerp(0, fyp, k), sc = lerp(.8, g.sc * (M ? 1 : Hs), k);
+    qcs.forEach((c, i) => { const g = (M ? S2M : S2P)[i], lkOn = QA.t0 > 0 && !QA.fin, p2c = (lkOn || (!QA.fin && p2 <= .0801)) ? Math.min(p2, .04) : p2, kt = lkOn ? o4(clamp((performance.now() - QA.t0 - QA.card[i]) / 550)) : (QA.fin && p2 >= .075 ? 1 : 0), k = Math.max(o4(seg(p2c, .04 + .20 * i, .18 + .20 * i)), kt), ku = sm(seg(k, 0, .3)), Hs = M ? 1 : clamp(H / 900, .8, 1.3), PWs = PW * G.sc;
+      const fxp = M ? g.x : g.side * (PWs / 2 + 115 * g.sc * Hs - 95), fyp = M ? g.y : g.y * Hs, x = lerp(0, fxp, k), y = lerp(0, fyp, k), sc = lerp(.8, g.sc * (M ? 1 : Hs), k) * (1 + .09 * bell(seg(kt, .25, 1)));
       const roll = 62 * clamp(1 - ku), rx = 28 * (1 - ku) - 6 * bell(seg(k, .2, 1));
       c.style.zIndex = String(3 - i); c.style.display = S.ca * clamp(k * 6) > .01 ? "" : "none"; c.style.opacity = String(S.ca * clamp(k * 6)); c.style.clipPath = `inset(-70px -70px calc(${roll}% - 70px) -70px)`;
       c.style.transform = `translate3d(${x}px,${y}px,0) perspective(900px) rotateX(${rx}deg) rotate(${g.r * k}deg) scale(${sc})`; });
@@ -327,14 +328,17 @@
     // ---- 章テキストの出入り ----
     chEls.forEach((el, i) => { const c = cards[i]; if (!c || !el.classList.contains("chapter")) return; const id = ids[i], p = clamp((scrollY - tops[i]) / Math.max(1, hs[i] - H));
       const scn = id === "s2" || id === "s3" || id === "s4" || id === "s5" || id === "bed";
-      const a = scn ? sm(clamp((scrollY - tops[i] + 1.15 * H) / (.35 * H))) : sm(clamp((scrollY - tops[i] + H * .14) / (H * .14)));
+      const a = id === "s4" ? sm(clamp((scrollY - tops[i] + .7 * H) / (.4 * H))) : scn ? sm(clamp((scrollY - tops[i] + 1.15 * H) / (.35 * H))) : sm(clamp((scrollY - tops[i] + H * .14) / (H * .14)));
       let out = 1 - sm(seg(p, .93, 1));
       if (scn) { const hv = sm(seg(p, WIN[id].hv[0], WIN[id].hv[1])); out = id === "bed" ? 0 : 1 - hv; c.style.setProperty("--hv", hv.toFixed(3)); }
-      c.style.setProperty("--lift", (-(scn && id !== "s2" ? Math.max(0, tops[i] - scrollY) : 0)).toFixed(1) + "px");   // 章の見出しは、入場中は画面の中央に持ち上げて見せる（貼り付く前は舞台が画面の下にあり、白画面になっていた）
+      c.style.setProperty("--lift", (-(scn && id !== "s2" && id !== "s4" ? Math.max(0, tops[i] - scrollY) : 0)).toFixed(1) + "px");   // 章の見出しは、入場中は画面の中央に持ち上げて見せる（貼り付く前は舞台が画面の下にあり、白画面になっていた）
       if (id === "s4") s4Vis = phWin(p, "s4");
       const vv = a * out; if (id === "s5") thxVis = vv;
       if (vv > .5 && !c.classList.contains("on")) { c.classList.add("on"); zvPlay(id, true); if (id === "s5") holdStart("thx"); } else if (vv < .05 && c.classList.contains("on")) { c.classList.remove("on"); zvPlay(id, false); }
-      if (id === "s2") { const ex = 1 - sm(seg(p, .93, .985)), q = (a0, a1) => (sm(seg(p, a0, a1)) * ex).toFixed(3); c.style.setProperty("--q1", q(.06, .14)); c.style.setProperty("--q2", q(.26, .34)); c.style.setProperty("--q3", q(.46, .54)); }
+      if (id === "s2") { const ex = 1 - sm(seg(p, .93, .985)), stat = sm(seg(p, .03, .07)) * ex;
+        /* 3つの文を、ポン・ポン・ポンと順番に出す（出ている間はスクロールを止める）。止められない環境ではスクロールに合わせて出す */
+        const pop = i => { if (!QA.t0 || QA.fin) return stat; const e = (now - QA.t0 - QA.at[i]) / 1000; if (e <= 0) return 0; const o = clamp(e / .14), t = clamp(e / .42), sc = 1 + 1.7 * Math.pow(t - 1, 3) + .7 * Math.pow(t - 1, 2); c.style.setProperty("--s" + (i + 1), (.55 + .45 * sc).toFixed(3)); return o * ex; };
+        [0, 1, 2].forEach(i => { const v = pop(i); c.style.setProperty("--q" + (i + 1), v.toFixed(3)); if (!QA.t0 || QA.fin) c.style.setProperty("--s" + (i + 1), "1"); }); }
       c.style.setProperty("--vis", vv.toFixed(3)); });
     lifeFrame({ s3: p3, s4: u4, s5: u5, bed: ub }); biviFrame(S, p4, p5, u5, now); hintFrame(S, p3, u4, u5); zvScroll(); { const tb = zvBox.thx && zvBox.thx.box; if (tb) { tb.style.opacity = String(thxVis); tb.style.visibility = thxVis > .01 ? "visible" : "hidden"; } }
   }
@@ -590,30 +594,37 @@
   tapAgain.onclick = () => { if (doneOwner) wentNext[doneOwner] = false; if (doneOwner === "s3") { TAP.st = RM ? 2 : 1; TAP.t0 = performance.now(); } else if (doneOwner) { const g = STG[doneOwner]; g.v = 0; g.i = 0; g.anim = null; } };
   window.__tap = TAP; window.__stg = STG;
 
+  const QA = { t0: 0, fin: false, at: [200, 1000, 1800], card: [2500, 3200, 3900], end: 5000 };   // 毎日のやること：3つの文が出る時刻（ミリ秒）と、ロックを解く時刻
   /* ---------- 押す場面のスクロール制御：押す番の間は、下へ進めない（上は動く） ----------
      ・押す場面が画面の正位置（LK[k].p）に来たらロック。wheel／touchmove／キーで下向きだけ止め、scrollイベントでも位置に戻す（慣性・つまみ操作の保険）。
      ・解除：押し終わった／「スキップして先へ」／Escape／上へ戻った／ヘッダーのナビ／reduced-motion／極端に小さい画面／動画の読み込み失敗。
      ・一度「完了・スキップ・上へ戻った」場面は、二度とロックしない（「もう一度」もロック無し）。 */
-  const LK = { s3: { p: .76, done: () => TAP.st === 2 }, s4: { p: .70, done: () => STG.s4.i >= 2 }, s5: { p: .70, done: () => STG.s5.i >= 4 } };
+  const LK = { cal: { p: 0, done: () => !window.papakueCalendar || window.papakueCalendar.done() }, s3: { p: .76, done: () => TAP.st === 2 }, add: { ch: "s3", p: 0, done: () => zvDone("add", "add") }, req: { ch: "s4", p: 0, done: () => zvDone("req", "req") }, thx: { ch: "s5", p: 0, done: () => zvDone("thx", "thx") }, qa: { ch: "s2", p: .08, done: () => QA.fin || (QA.t0 > 0 && performance.now() - QA.t0 > QA.end) }, s4: { p: .70, done: () => STG.s4.i >= 2 }, s5: { p: .70, done: () => STG.s5.i >= 4 } };
   const LS = { cur: null, y: 0, off: {}, vid: false }, skipBtn = $("lockSkip"), lockMsg = $("lockMsg"), mainEl = document.querySelector("main"); let lockPrev = rawY(), navUntil = performance.now() + 2500;   // 読み込み直後（#ハッシュ・戻るの復元）は対象外
   window.__LS = LS; window.__lockOff = list => list.forEach(k => { LS.off[k] = "test"; }); window.__rawY = rawY;
   const LOCKFIX = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const NOLOCK = /[?&]nolock/.test(location.search), lockOk = () => !NOLOCK && !RM && W >= 300 && H >= 560 && !LS.vid, lockYof = k => tops[IDX[k]] + (hs[IDX[k]] - H) * LK[k].p;
+  const NOLOCK = /[?&]nolock/.test(location.search), lockOk = () => !NOLOCK && !RM && W >= 300 && H >= 560 && !LS.vid, lockYof = k => { const i = IDX[LK[k].ch || k]; return tops[i] + (hs[i] - H) * LK[k].p; };
+  /* 見出し（追加・お願い・ありがとう）：動きが終わるまで下へ進めない。動画が動かない時は3秒、長くても7秒で解除 */
+  const zvDone = (key, lk) => { const z = zvBox[key]; if (!z) return true; if (z.box.classList.contains("ended")) return true; if (LS.cur !== lk) return false; const t = performance.now() - LS.t0, v = z.v; return t > (v && v.duration > 0 ? v.duration * 1000 + 1500 : 7000) || (t > 3000 && (!v || v.tagName !== "VIDEO" || v.currentTime < .2)); };
   /* ロック＝ページのスクロールそのものを無効にする：html/body に overflow:hidden＋touch-action:none＋overscroll-behavior:none（スクロールバーは消え、幅は scrollbar-gutter で確保）。
      iOS Safari は body を position:fixed にして位置を保持する。ロック中は main を inert にして、Tab のフォーカス移動によるスクロールも防ぐ。 */
-  function lockSet(k) { const ly = k === "hold" ? rawY() : lockYof(k); if (k !== "hold") window.scrollTo(0, ly); LS.cur = k; LS.y = ly; const de = document.documentElement; if (LOCKFIX) { fixY = ly; document.body.style.top = -ly + "px"; de.classList.add("lockfix"); } de.classList.add("locked"); mainEl.inert = true; skipBtn.hidden = false; skipBtn.textContent = k === "hold" ? "このまま先へ" : "スキップして先へ"; lockMsg.textContent = k === "hold" ? "文字が出そろうまで、少しお待ちください" : "ボタンを押すと次へ進めます"; if (document.activeElement && mainEl.contains(document.activeElement)) document.activeElement.blur(); }
-  function lockRelease(why) { const k = LS.cur; if (!k) return; LS.cur = null; if (why) LS.off[k] = why; document.documentElement.classList.remove("locked", "lockfix"); mainEl.inert = false; const y = LS.y; if (fixY !== null) { fixY = null; document.body.style.top = ""; window.scrollTo(0, y); } lockPrev = y; skipBtn.hidden = true; lockMsg.textContent = why === "done" ? "先へ進めます" : ""; }
+  function lockSet(k) { const ly = k === "hold" ? rawY() : lockYof(k); if (k !== "hold") window.scrollTo(0, ly); LS.cur = k; LS.y = ly; LS.t0 = performance.now(); if (k === "qa") { QA.t0 = LS.t0; QA.fin = false; } document.documentElement.classList.toggle("cal-lock", k === "cal"); const de = document.documentElement; if (LOCKFIX) { fixY = ly; document.body.style.top = -ly + "px"; de.classList.add("lockfix"); } de.classList.add("locked"); mainEl.inert = k !== "cal"; skipBtn.hidden = false; skipBtn.textContent = k === "hold" || ZHOLD.includes(k) ? "このまま先へ" : "スキップして先へ"; lockMsg.textContent = k === "hold" || ZHOLD.includes(k) ? "文字が出そろうまで、少しお待ちください" : "ボタンを押すと次へ進めます"; if (document.activeElement && mainEl.contains(document.activeElement)) document.activeElement.blur(); }
+  function lockRelease(why) { const k = LS.cur; if (!k) return; LS.cur = null; if (k === "qa") QA.fin = true; if (why) LS.off[k] = why; document.documentElement.classList.remove("cal-lock"); document.documentElement.classList.remove("locked", "lockfix"); mainEl.inert = false; const y = LS.y; if (fixY !== null) { fixY = null; document.body.style.top = ""; window.scrollTo(0, y); } lockPrev = y; skipBtn.hidden = true; lockMsg.textContent = why === "done" ? "先へ進めます" : ""; }
   window.addEventListener("scroll", () => {   // 保険：ロック中に位置が動いたら戻す／ロック前は、押す場面の位置を下へ越えた瞬間にロック（つまみドラッグ・ホイール・キー・タッチ・慣性のどれでも）
     const y = rawY(), prev = lockPrev, now = performance.now(); lockPrev = y; if (!lockOk()) { if (LS.cur) lockRelease(null); return; }
     if (LS.cur) { if (fixY === null) { if (y < LS.y - 2) { lockRelease("up"); return; } if (Math.abs(y - LS.y) > 1) window.scrollTo(0, LS.y); } return; }
     if (y <= prev || navUntil > now) return;
     if (y - prev > H * 1.2) return;   // End・つまみドラッグ・リンクなど、一気に大きく飛んだ時は、行き先を尊重してロックしない（途中のロックに引き戻されて最下部へ行けなかった）
-    Object.keys(LK).sort((a, b) => lockYof(a) - lockYof(b)).some(k => { if (LS.off[k]) return false; const ly = lockYof(k); if (prev <= ly && y >= ly) { lockSet(k); return true; } return false; });
+    Object.keys(LK).sort((a, b) => lockYof(a) - lockYof(b)).some(k => { if (LS.off[k] || (k === "cal" && (window.papakueCalendar && window.papakueCalendar.done())) || (ZHOLD.includes(k) && LK[k].done())) return false; const ly = lockYof(k); if (prev <= ly && y >= ly - 1) { lockSet(k); return true; } return false; });
   }, { passive: true });
-  window.addEventListener("wheel", e => { if (!LS.cur || e.ctrlKey) return; if (e.deltaY < 0) { lockRelease("up"); if (e.cancelable) e.preventDefault(); window.scrollBy(0, e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY); return; } if (e.cancelable) e.preventDefault(); }, { passive: false });   // 下向きだけ止める。上へ戻す操作はロックを解く（コメントどおり「上は動く」）
+  const ZHOLD = ["add", "req", "thx", "qa"]; let wTgt = 0, wT = 0, upAcc = 0, upT = 0;   // 上向きの小さなホイール（トラックパッドのブレ）ではロックを解かない。250ms以内に合計60px以上、はっきり上へ戻した時だけ解く
+  const holdAhead = (e, d) => { if (!lockOk() || navUntil > performance.now()) return false; const now = performance.now(), y = rawY();
+    wTgt = (now - wT < 300 ? Math.max(y, wTgt) : y) + d; wT = now;
+    return Object.keys(LK).sort((m, n) => lockYof(m) - lockYof(n)).some(k => { if (LS.off[k] || (ZHOLD.includes(k) || k === "cal") && LK[k].done()) return false; const ly = lockYof(k); if (y > ly + 1 || wTgt < ly) return false; if (e.cancelable) e.preventDefault(); if (ly - y <= 2) lockSet(k); else window.scrollTo({ top: Math.ceil(ly), behavior: "smooth" }); return true; }); };
+  window.addEventListener("wheel", e => { if (e.ctrlKey) return; if (!LS.cur) { if (e.deltaY > 0) holdAhead(e, e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY); return; } if (e.deltaY < 0) { const dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY, nw = performance.now(); upAcc = nw - upT < 250 ? upAcc + dy : dy; upT = nw; if (upAcc > -60) { if (e.cancelable) e.preventDefault(); return; } lockRelease("up"); if (e.cancelable) e.preventDefault(); window.scrollBy(0, upAcc); return; } if (e.cancelable) e.preventDefault(); }, { passive: false });   // 下向きだけ止める。上へ戻す操作はロックを解く（コメントどおり「上は動く」）
   window.addEventListener("mousedown", e => { if (LS.cur && e.button === 1) e.preventDefault(); });   // ホイールクリックのオートスクロール
   let tsY = 0; window.addEventListener("touchstart", e => { if (e.touches.length === 1) tsY = e.touches[0].clientY; }, { passive: true });
-  window.addEventListener("touchmove", e => { if (!LS.cur || e.touches.length !== 1) return; if (fixY === null && e.touches[0].clientY - tsY > 8) { lockRelease("up"); return; } if (e.cancelable) e.preventDefault(); }, { passive: false });   // 指を下へ動かす＝上へ戻る操作は、ロックを解いて通す（iOSの固定方式は除く）
+  window.addEventListener("touchmove", e => { if (!LS.cur || e.touches.length !== 1) return; if (fixY === null && e.touches[0].clientY - tsY > 40) { lockRelease("up"); return; } if (e.cancelable) e.preventDefault(); }, { passive: false });   // 指を下へ動かす＝上へ戻る操作は、ロックを解いて通す（iOSの固定方式は除く）
   window.addEventListener("keydown", e => {
     if (!LS.cur) return;
     if (e.key === "Escape") { lockRelease("escaped"); return; }
@@ -630,7 +641,7 @@
   window.addEventListener("popstate", () => { navUntil = performance.now() + 2500; lockRelease(null); });
   document.addEventListener("focusin", () => { navUntil = performance.now() + 800; });   // Tab でのフォーカス移動によるスクロールでは、ロックしない
   /* 「スキップして先へ」「次へ進む」＝次の章の頭へ運ぶ（以前は同じ章の97%＝スマホが薄くなった位置に着いて、完了ボタンが残り、2回目は動かなかった）。 */
-  const NEXT = { s3: "s4", s4: "s5", s5: "bed" };
+  const NEXT = { cal: "s4", s3: "cal", s4: "s5", s5: "bed" };
   const goNext = k => { const n = NEXT[k]; if (!n) return; const i = IDX[n]; navUntil = performance.now() + 2500; wentNext[k] = true; window.scrollTo({ top: tops[i] + (n === "bed" ? (hs[i] - H) * .08 : 0), behavior: RM ? "auto" : "smooth" }); };
   skipBtn.onclick = () => { const k = LS.cur; if (!k) return; lockRelease("skip"); if (k !== "hold") goNext(k); };
   $("nextGo").onclick = () => { const k = doneOwner; if (k) { if (LS.cur) lockRelease("done"); goNext(k); } };
@@ -639,7 +650,7 @@
   const HOLD = {};   /* 見出し動画が出そろうまで止める機能は廃止（理由が画面に出ないまま最大7秒止まり、不具合に見えた）。全文は動画の終わりに文字でも出す */ let hold = null, hLast = rawY(), hDown = false, hJump = 0;
   function holdStart(k) { if (hold || LS.cur || !hDown || hJump > performance.now() || navUntil > performance.now() || !lockOk() || LS.off.hold || !HOLD[k]) return; const z = zvBox[k]; if (!z || !z.v || z.v.tagName !== "VIDEO") return; hold = { k, t0: performance.now() }; lockSet("hold"); }
   function holdDone() { const z = zvBox[hold.k], v = z && z.v, t = performance.now() - hold.t0; return !v || v.tagName !== "VIDEO" || v.ended || v.currentTime >= HOLD[hold.k] || t > 7000 || (t > 3000 && v.currentTime < .2); }
-  function lockFrame() { if (hold && LS.cur !== "hold") hold = null; if (hold && holdDone()) { hold = null; lockRelease("done"); return; } if (LS.cur && LS.cur !== "hold" && LK[LS.cur].done()) lockRelease("done"); }
+  function lockFrame() { const C = window.papakueCalendar; if (C && C.playing() && !LS.cur && !LS.off.cal && lockOk() && IDX.cal !== undefined && Math.abs(rawY() - lockYof("cal")) < 60) lockSet("cal"); if (hold && LS.cur !== "hold") hold = null; if (hold && holdDone()) { hold = null; lockRelease("done"); return; } if (LS.cur && LS.cur !== "hold" && LK[LS.cur].done()) lockRelease("done"); }
 
 
   /* ---------- 体験デモ ---------- */
@@ -683,7 +694,7 @@
     copy.style.transform = `scale(${1 - .55 * hs_})`; copy.style.opacity = String(1 - hs_); copy.style.visibility = hs_ > .98 ? "hidden" : ""; cue.style.setProperty("--co", String(Math.max(0, 1 - hy * 4)));
     if (scrollY > afterTop - H * .2) { fx.classList.add("off"); if (!afterOff) { afterOff = true; clearOverlays(); } return; }   // 紹介動画より下では演出を止める。そのとき固定の案内（見ていてね・下にスクロール等）が残らないよう、一度だけ片づける
     afterOff = false;
-    tapTick(now); zvPrepare(); lockFrame(); S = globalState(); const ease = apply(S); details(S, now);
+    tapTick(now); zvPrepare(); if (window.papakueCalendar) window.papakueCalendar.render(rawY(), now); lockFrame(); S = globalState(); const ease = apply(S); details(S, now);
     fx.classList.toggle("off", S.p1op * ease < .01 && S.p2op < .01 && S.ca < .01 && S.mop < .01 && handOp < .01);
   }
   window.addEventListener("resize", () => { measure();  });

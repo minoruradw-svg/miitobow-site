@@ -41,7 +41,7 @@ button { font: inherit; cursor: pointer; }
 /* ---------- ヘッダー ---------- */
 .top { position: fixed; z-index: 30; inset: 0 0 auto 0; height: 64px; background: rgba(255,255,255,.95); border-bottom: 1px solid rgba(230,232,230,.7); }
 .top .in { height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--gx); gap: 16px; }
-.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; font-size: 17px; letter-spacing: .02em; }
+.brand { white-space: nowrap; display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; font-size: 17px; letter-spacing: .02em; }
 .brand img { width: 30px; height: 30px; border-radius: 8px; }
 .nav { display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 500; color: var(--ink2); }
 .nav a:not(.pill) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 8px; }
@@ -194,7 +194,7 @@ footer a:hover { color: var(--ink); text-decoration: underline; }
   :root { --gx: 24px; --pw: 232px; --mw: 130px; --h2: 28px; }
   .top { height: 56px; }
   .nav a:not(.pill):not(.home) { display: none; }
-  .nav a.home { min-width: 0; padding: 0 6px; font-weight: 700; }
+  .nav a.home { white-space: nowrap; min-width: 0; padding: 0 6px; font-weight: 700; }
   .copy { top: 98px; width: calc(100vw - 48px); }
   .eyebrow { font-size: 12px; letter-spacing: .16em; margin-bottom: 12px; }
   .lead { font-size: 15px; line-height: 1.8; margin-top: 22px; }
@@ -396,6 +396,7 @@ footer a:hover { color: var(--ink); text-decoration: underline; }
       <p class="eyebrow" data-in="glide" data-t="0.20">毎日を冒険にする、TODOアプリ。</p>
       <h1 aria-label="人生がパパッとクエストになる"><span class="sr">人生がパパッとクエストになる</span><span class="zv" data-zm="fv" aria-hidden="true"></span></h1>
       <p class="lead" data-in="glide" data-t="0.35"><span class="d"><span class="nb">家族やパートナーとも、</span><span class="nb">一緒に使えるアプリです。</span></span><span class="m"><span class="nb">家族やパートナーとも、</span><span class="nb">一緒に使えるアプリです。</span></span></p>
+      <a class="hero-calendar" href="#calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18m-13 4h3m3 0h3m-9 3h3"/></svg>予定も、カレンダーで。<span aria-hidden="true">↗</span></a>
       <div class="cta" data-in="glide" data-t="0.45">
         <a class="pill" href="https://apps.apple.com/jp/app/id6818682738" target="_blank" rel="noopener">App Storeで見る</a>
         <a class="sub" href="/support-papakue.html">サポート</a>
@@ -446,6 +447,96 @@ footer a:hover { color: var(--ink); text-decoration: underline; }
     <p class="txt"><span class="nb">ロック画面から、</span><span class="nb">すぐ追加。</span><span class="nb">クエストの名前を入れて</span><span class="nb">「受注」を押すだけです。</span></p>
   </div></div>
 </section>
+
+
+<!-- ===== CALENDAR: 1枚で1つ。押すと次の1枚へ ===== -->
+<section class="calendar-chapter" data-ch="cal" id="calendar" aria-labelledby="calendarTitle">
+  <div class="calendar-pin">
+    <div class="cs">
+      <p class="cs-no" id="calendarTitle">CALENDAR</p>
+      <ol class="cs-dots" aria-hidden="true"><li class="on"></li><li></li><li></li><li></li></ol>
+      <div class="cs-stage">
+        <div class="cs-slide cur">
+          <h2><span class="nb">予定が、</span><span class="nb">ひと月にならぶ</span></h2>
+          <div class="cs-month"><p>12月</p><div class="cs-week"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div><div class="cs-grid"><span class="out">30</span><span>1<i class="g"></i><i class="b"></i></span><span>2<i class="p"></i></span><span>3<i class="b"></i></span><span>4<i class="g"></i></span><span>5<i class="p"></i><i class="y"></i></span><span>6</span><span>7<i class="b"></i></span><span>8<i class="p"></i><i class="g"></i></span><span>9<i class="y"></i></span><span>10<i class="g"></i></span><span>11<i class="p"></i></span><span>12<i class="y"></i><i class="b"></i></span><span>13</span><span>14<i class="g"></i><i class="p"></i></span><span>15<i class="b"></i></span><span>16<i class="y"></i></span><span>17<i class="g"></i></span><span>18<i class="b"></i><i class="p"></i></span><span>19<i class="p"></i></span><span>20</span><span>21<i class="y"></i></span><span>22<i class="b"></i><i class="g"></i></span><span>23<i class="p"></i></span><button type="button" class="cs-24" data-next="0" aria-label="12月24日を開く">24<em>ケーキ</em><u></u></button><span>25</span><span>26<i class="g"></i></span><span>27</span><span>28<i class="b"></i></span><span>29<i class="p"></i><i class="g"></i></span><span>30</span><span>31<i class="y"></i></span><span class="out">1</span><span class="out">2</span><span class="out">3</span></div></div>
+        </div>
+        <div class="cs-slide">
+          <h2><span class="nb">日付を押すと、</span><span class="nb">その日が見える</span></h2>
+          <div class="cs-day"><p>12月24日</p><div class="cs-item me"><b>ケーキ</b><small>17:00　自分</small></div><div class="cs-item me"><b>ディナー</b><small>19:00　自分</small></div></div>
+        </div>
+        <div class="cs-slide">
+          <h2><span class="nb">パーティの予定も、</span><span class="nb">ここに</span></h2>
+          <div class="cs-day"><p>12月24日</p><div class="cs-item pa new"><b>買い出し</b><small>10:00　パパ</small></div><div class="cs-item me"><b>ケーキ</b><small>17:00　自分</small></div><div class="cs-item me"><b>ディナー</b><small>19:00　自分</small></div></div>
+          <p class="cs-small">共有には、ふたりともiPhoneとパパクエが必要です。</p>
+        </div>
+        <div class="cs-slide">
+          <h2 class="cs-long"><span class="nb">予定は、今日やること</span><span class="nb">（クエスト）にもできる</span></h2>
+          <div class="cs-quest"><div class="cs-chip">17:00　ケーキ</div><div class="cs-scroll"><img src="assets/scroll.webp" alt="" width="520" height="520"><div><small>予定から作った今日のクエスト</small><strong>ケーキ</strong><span>受注</span></div></div></div>
+          <button type="button" class="cs-again" id="calAgain">↺ もう一度見る</button>
+        </div>
+      </div>
+      <div class="cs-bottom">
+        <img id="calMito" src="assets/life/life_s3.webp" alt="" width="360" height="500">
+        <button type="button" class="cs-btn" id="calNext">24日を押してみる</button>
+        <p class="cs-go" id="calGo" hidden>下にスクロール ↓</p>
+      </div>
+      <p class="cs-note">アプリの画面を再現したイメージです。</p>
+      <p id="calStatus" class="sr" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+<section class="calendar-extras cx" aria-labelledby="calendarMore">
+  <div class="cx-in">
+    <h3 id="calendarMore" class="cx-title"><span class="nb">名前と日付で、</span><span class="nb">これからの一日を。</span></h3>
+
+    <div class="cx-row cx-play">
+      <div class="cx-say"><b>1</b><h4><span class="nb">思いついたら、</span><span class="nb">パーティにも</span></h4><p>名前と日付を入れて「パーティにも」にすると、相手の予定にも出ます。開始時刻は、必要なときだけ。</p></div>
+      <div class="cx-stage cx-story" role="img" aria-label="12月24日にケーキを買わなきゃと思いついたミートボーが、名前と日付を入れて「パーティにも」を選ぶ。すると、パーティの相手（妻）のスマホに予定が届いて、気づける。">
+        <ol class="cxs-steps" aria-hidden="true"><li>思いつく</li><li>入れる</li><li>相手が気づく</li></ol>
+        <div class="cxs-scene s1" aria-hidden="true"><img src="assets/story/mito_think.webp" alt="" width="520" height="520" loading="lazy"><p class="cxs-bub">あ、12月24日は<br>ケーキ買わなきゃ！</p></div>
+        <div class="cxs-scene s2" aria-hidden="true">
+          <div class="cx-field"><small>名前</small><span class="cx-type">ケーキ</span></div>
+          <div class="cx-field cx-date"><small>日付</small><span>12月24日</span></div>
+          <div class="cx-switch"><i></i><span>自分だけ</span><span>パーティにも</span></div>
+          <p class="cxs-cap">「パーティにも」にすると…</p>
+        </div>
+        <div class="cxs-scene s3" aria-hidden="true"><img src="assets/story/wife_notice.webp" alt="" width="520" height="520" loading="lazy"><div class="cxs-push"><small>パパクエ ・ いま</small><b>パーティの予定が届きました</b><span>12月24日　ケーキ</span></div><p class="cxs-bub w">あ、ケーキだ！<br>気づけた</p></div>
+      </div>
+    </div>
+
+    <div class="cx-row cx-play">
+      <div class="cx-say"><b>2</b><h4><span class="nb">月のカレンダーで</span><span class="nb">ひと目</span></h4><p>日付を押すと、その日の予定と記録。</p></div>
+      <div class="cx-stage cx-screen">
+        <div class="cx-zoom"><img src="assets/cal_pair.webp" alt="パパクエの実際のカレンダー画面。自分とパーティ相手の予定と、12月24日の予定と記録" width="900" height="1586" loading="lazy"></div>
+        <span class="cx-tip t1">ひと月ぜんぶ</span><span class="cx-tip t2">24日の予定</span>
+      </div>
+    </div>
+
+    <div class="cx-row cx-play">
+      <div class="cx-say"><b>3</b><h4><span class="nb">ホーム画面に</span><span class="nb">置ける</span></h4><p>月と週のカレンダーのウィジェット。</p></div>
+      <div class="cx-stage cx-home">
+        <div class="cx-icons" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <img class="cx-widget" src="assets/cal_widget.webp" alt="ホーム画面の週のカレンダーウィジェット" width="514" height="243" loading="lazy">
+        <div class="cx-icons" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+
+    <div class="cx-row cx-play">
+      <div class="cx-say"><b>4</b><h4><span class="nb">クエストは</span><span class="nb">腕元にも</span></h4><p>ロック画面とApple Watchに表示されるのはクエストです。</p></div>
+      <div class="cx-stage cx-wrist">
+        <img class="cx-lock" src="assets/cal_lockcard.webp" alt="ロック画面に表示された今日のクエスト" width="554" height="181" loading="lazy">
+        <div class="cx-watch" aria-hidden="true"><small>あと3件</small><span>花の水やり</span><span>ゴミ出し</span><span>買い物</span></div>
+      </div>
+    </div>
+    <p class="cx-note">入力画面と腕時計はアプリの表示を再現したイメージです。</p>
+  </div>
+</section>
+<script>
+(() => { const rows = document.querySelectorAll('.cx-play');
+  if (!('IntersectionObserver' in window)) { rows.forEach(r => r.classList.add('on')); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)), { threshold: .35 });
+  rows.forEach(r => io.observe(r)); })();
+</script>
 
 <!-- ===== S4 お願い ===== -->
 <section class="chapter" data-ch="s4" style="height:440vh">
@@ -719,9 +810,9 @@ html:not(.ready) #fx, html:not(.ready) .chapter .pin, html:not(.ready) #pp, html
 .qwrap { position: absolute; inset: 0; width: auto !important; opacity: 1 !important; transform: none !important; text-align: left; pointer-events: none; }
 .qwrap span { display: block; }
 .qa { position: absolute; left: max(24px, calc(var(--gx) * .55)); top: calc(64px + 5.5vh); margin: 0; line-height: 1.3; }
-.qh { font-size: clamp(26px, 2.9vw, 60px); font-weight: 900; color: #17323a; opacity: var(--q1, 0); transform: translateY(calc((1 - var(--q1, 0)) * 16px)); }
-.qs1 { margin-top: 14px; font-size: clamp(16px, 1.8vw, 34px); font-weight: 700; color: #343a36; opacity: var(--q2, 0); transform: translateY(calc((1 - var(--q2, 0)) * 12px)); }
-.qs2 { margin-top: 6px; font-size: clamp(16px, 1.8vw, 34px); font-weight: 900; color: #1e9a70; opacity: var(--q3, 0); transform: translateY(calc((1 - var(--q3, 0)) * 12px)); }
+.qh { font-size: clamp(26px, 2.9vw, 60px); font-weight: 900; color: #17323a; opacity: var(--q1, 0); transform: translateY(calc((1 - var(--q1, 0)) * 16px)) scale(var(--s1, 1)); transform-origin: 0 50%; }
+.qs1 { margin-top: 14px; font-size: clamp(16px, 1.8vw, 34px); font-weight: 700; color: #343a36; opacity: var(--q2, 0); transform: translateY(calc((1 - var(--q2, 0)) * 12px)) scale(var(--s2, 1)); transform-origin: 0 50%; }
+.qs2 { margin-top: 6px; font-size: clamp(16px, 1.8vw, 34px); font-weight: 900; color: #1e9a70; opacity: var(--q3, 0); transform: translateY(calc((1 - var(--q3, 0)) * 12px)) scale(var(--s3, 1)); transform-origin: 0 50%; }
 .reqword { color: #1e9a70; font-weight: 900; }
 .qnote { position: absolute; left: 0; right: 0; bottom: 10px; margin: 0; text-align: center; font-size: 12px; color: #4a504b; opacity: var(--q3, 0); }
 @media (max-width: 999px) {
@@ -729,7 +820,7 @@ html:not(.ready) #fx, html:not(.ready) .chapter .pin, html:not(.ready) #pp, html
   [data-ch="s2"] { height: 300vh !important; height: 300svh !important; }
   .qa { left: 0; right: 0; top: 62px; text-align: center; line-height: 1.25; }
   .qh { font-size: clamp(18px, 5vw, 24px); } .qh br { display: none; }
-  .qs1, .qs2 { display: inline; margin: 0; font-size: clamp(12px, 3.5vw, 15px); } .qs1 { display: block; margin-top: 6px; } .qs2 { display: inline; }
+  .qs1, .qs2 { display: inline; margin: 0; font-size: clamp(12px, 3.5vw, 15px); } .qs1 { display: block; margin-top: 6px; } .qs2 { display: inline-block; } .qh, .qs1, .qs2 { transform-origin: 50% 50%; }
   .qnote { bottom: 6px; font-size: 11px; }
 }
 </style>
@@ -766,7 +857,6 @@ html:not(.ready) #fx, html:not(.ready) .chapter .pin, html:not(.ready) #pp, html
 <div class="sr" id="lockMsg" aria-live="polite"></div>
 <style>
 /* 押す場面：押し終わるまで下へのスクロールを止める（上は動く・スキップ・Escapeで解除） */
-html.locked, html.locked body { overscroll-behavior-y: none; }
 .lockskip { position: fixed; left: calc(50% + 250px); bottom: max(33px, env(safe-area-inset-bottom, 0px)); z-index: 9; min-height: 44px; padding: 8px 22px; font-size: 15px; font-weight: 700; color: #17323a; background: #fff; border: 2px solid #17323a; border-radius: 99px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.18); white-space: nowrap; }
 .lockskip:hover { background: #e4f3ec; }
 @media (max-width: 999px) { .lockskip { left: 50%; transform: translateX(-50%); bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 66px); } }
@@ -781,8 +871,6 @@ html.locked, html.locked body { overscroll-behavior-y: none; }
 <style>
 /* v10 第5段：押す場面は、ページのスクロールそのものを無効にする（overflow:hidden＋touch-action:none。iOSは body を固定して位置を保持）。スクロールバーの幅は常に確保して、ロックで位置がずれない */
 html { scrollbar-gutter: stable; }
-html.locked, html.locked body { overflow: hidden !important; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; }
-html.lockfix body { position: fixed; left: 0; right: 0; width: 100%; }
 .statebar { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom, 0px)); z-index: 9; transform: translateX(-50%); display: none; align-items: center; gap: 12px; padding: 14px 30px; border-radius: 99px; font-size: clamp(20px, 2vw, 28px); font-weight: 900; line-height: 1.2; color: #fff; background: #17323a; box-shadow: 0 10px 30px rgba(0,0,0,.35); white-space: nowrap; pointer-events: none; }
 .statebar.on { display: flex; }
 @media (max-height: 720px) { .statebar.sb1 { display: none; } }   /* 低い画面は、押す対象や吹き出しを隠すので出さない */
@@ -908,6 +996,15 @@ html.lockfix body { position: fixed; left: 0; right: 0; width: 100%; }
 /* スタンプを押す場面：ミートボーが携帯を押そうとしている絵を、スマホの左に（PCのみ） */
 .mito-press { position: fixed; left: 0; top: 0; z-index: 5; width: auto; opacity: 0; visibility: hidden; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 18px 22px rgba(31,34,35,.18)); transform-origin: 50% 100%; }
 </style>
-<script src="app.js?v=10-20261130a"></script>
+<style>
+html.locked, html.locked body { overscroll-behavior-y: none; }
+/* ロックはhtmlだけに掛ける（bodyにも掛けると、bodyがスクロール容器になって sticky の舞台が持ち場から外れる） */
+html.locked { overflow: hidden !important; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; }
+html.locked body { overscroll-behavior: none; touch-action: none; }
+html.lockfix body { position: fixed; left: 0; right: 0; width: 100%; }
+</style>
+<link rel="stylesheet" href="calendar.css?v=20261222d">
+<script src="calendar.js?v=20261221i"></script>
+<script src="app.js?v=11-20261222q"></script>
 </body>
 </html>
