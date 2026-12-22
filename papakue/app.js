@@ -599,11 +599,11 @@
      ・押す場面が画面の正位置（LK[k].p）に来たらロック。wheel／touchmove／キーで下向きだけ止め、scrollイベントでも位置に戻す（慣性・つまみ操作の保険）。
      ・解除：押し終わった／「スキップして先へ」／Escape／上へ戻った／ヘッダーのナビ／reduced-motion／極端に小さい画面／動画の読み込み失敗。
      ・一度「完了・スキップ・上へ戻った」場面は、二度とロックしない（「もう一度」もロック無し）。 */
-  const LK = { cal: { p: 0, done: () => !window.papakueCalendar || window.papakueCalendar.done() }, s3: { p: .76, done: () => TAP.st === 2 }, add: { ch: "s3", p: 0, done: () => zvDone("add", "add") }, req: { ch: "s4", p: 0, done: () => zvDone("req", "req") }, thx: { ch: "s5", p: 0, done: () => zvDone("thx", "thx") }, qa: { ch: "s2", p: .08, done: () => QA.fin || (QA.t0 > 0 && performance.now() - QA.t0 > QA.end) }, s4: { p: .70, done: () => STG.s4.i >= 2 }, s5: { p: .70, done: () => STG.s5.i >= 4 } };
+  const LK = { cal: { p: 0, done: () => !window.papakueCalendar || window.papakueCalendar.done() }, s3: { p: .76, done: () => TAP.st === 2 }, add: { ch: "s3", p: 0, done: () => zvDone("add", "add") }, req: { ch: "s4", p: 0, done: () => zvDone("req", "req") }, thx: { ch: "s5", p: 0, done: () => zvDone("thx", "thx") }, bed1: { ch: "bed", p: 0, yf: () => { const i = IDX.bed; return tops[i] - .8 * H + .398 * (hs[i] + .4 * H); }, done: () => LS.cur === "bed1" && performance.now() - LS.t0 > 3000 }, qa: { ch: "s2", p: .08, done: () => QA.fin || (QA.t0 > 0 && performance.now() - QA.t0 > QA.end) }, s4: { p: .70, done: () => STG.s4.i >= 2 }, s5: { p: .70, done: () => STG.s5.i >= 4 } };
   const LS = { cur: null, y: 0, off: {}, vid: false }, skipBtn = $("lockSkip"), lockMsg = $("lockMsg"), mainEl = document.querySelector("main"); let lockPrev = rawY(), navUntil = performance.now() + 2500;   // 読み込み直後（#ハッシュ・戻るの復元）は対象外
   window.__LS = LS; window.__lockOff = list => list.forEach(k => { LS.off[k] = "test"; }); window.__rawY = rawY;
   const LOCKFIX = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const NOLOCK = /[?&]nolock/.test(location.search), lockOk = () => !NOLOCK && !RM && W >= 300 && H >= 560 && !LS.vid, lockYof = k => { const i = IDX[LK[k].ch || k]; return tops[i] + (hs[i] - H) * LK[k].p; };
+  const NOLOCK = /[?&]nolock/.test(location.search), lockOk = () => !NOLOCK && !RM && W >= 300 && H >= 560 && !LS.vid, lockYof = k => { if (LK[k].yf) return LK[k].yf(); const i = IDX[LK[k].ch || k]; return tops[i] + (hs[i] - H) * LK[k].p; };
   /* 見出し（追加・お願い・ありがとう）：動きが終わるまで下へ進めない。動画が動かない時は3秒、長くても7秒で解除 */
   const zvDone = (key, lk) => { const z = zvBox[key]; if (!z) return true; if (z.box.classList.contains("ended")) return true; if (LS.cur !== lk) return false; const t = performance.now() - LS.t0, v = z.v; return t > (v && v.duration > 0 ? v.duration * 1000 + 1500 : 7000) || (t > 3000 && (!v || v.tagName !== "VIDEO" || v.currentTime < .2)); };
   /* ロック＝ページのスクロールそのものを無効にする：html/body に overflow:hidden＋touch-action:none＋overscroll-behavior:none（スクロールバーは消え、幅は scrollbar-gutter で確保）。
@@ -617,7 +617,7 @@
     if (y - prev > H * 1.2) return;   // End・つまみドラッグ・リンクなど、一気に大きく飛んだ時は、行き先を尊重してロックしない（途中のロックに引き戻されて最下部へ行けなかった）
     Object.keys(LK).sort((a, b) => lockYof(a) - lockYof(b)).some(k => { if (LS.off[k] || (k === "cal" && (window.papakueCalendar && window.papakueCalendar.done())) || (ZHOLD.includes(k) && LK[k].done())) return false; const ly = lockYof(k); if (prev <= ly && y >= ly - 1) { lockSet(k); return true; } return false; });
   }, { passive: true });
-  const ZHOLD = ["add", "req", "thx", "qa"]; let wTgt = 0, wT = 0, upAcc = 0, upT = 0;   // 上向きの小さなホイール（トラックパッドのブレ）ではロックを解かない。250ms以内に合計60px以上、はっきり上へ戻した時だけ解く
+  const ZHOLD = ["add", "req", "thx", "qa", "bed1"]; let wTgt = 0, wT = 0, upAcc = 0, upT = 0;   // 上向きの小さなホイール（トラックパッドのブレ）ではロックを解かない。250ms以内に合計60px以上、はっきり上へ戻した時だけ解く
   const holdAhead = (e, d) => { if (!lockOk() || navUntil > performance.now()) return false; const now = performance.now(), y = rawY();
     wTgt = (now - wT < 300 ? Math.max(y, wTgt) : y) + d; wT = now;
     return Object.keys(LK).sort((m, n) => lockYof(m) - lockYof(n)).some(k => { if (LS.off[k] || (ZHOLD.includes(k) || k === "cal") && LK[k].done()) return false; const ly = lockYof(k); if (y > ly + 1 || wTgt < ly) return false; if (e.cancelable) e.preventDefault(); if (ly - y <= 2) lockSet(k); else window.scrollTo({ top: Math.ceil(ly), behavior: "smooth" }); return true; }); };
