@@ -599,7 +599,14 @@
      ・押す場面が画面の正位置（LK[k].p）に来たらロック。wheel／touchmove／キーで下向きだけ止め、scrollイベントでも位置に戻す（慣性・つまみ操作の保険）。
      ・解除：押し終わった／「スキップして先へ」／Escape／上へ戻った／ヘッダーのナビ／reduced-motion／極端に小さい画面／動画の読み込み失敗。
      ・一度「完了・スキップ・上へ戻った」場面は、二度とロックしない（「もう一度」もロック無し）。 */
-  const LK = { cal: { p: 0, done: () => !window.papakueCalendar || window.papakueCalendar.done() }, s3: { p: .76, done: () => TAP.st === 2 }, add: { ch: "s3", p: 0, done: () => zvDone("add", "add") }, req: { ch: "s4", p: 0, done: () => zvDone("req", "req") }, thx: { ch: "s5", p: 0, done: () => zvDone("thx", "thx") }, bed1: { ch: "bed", p: 0, yf: () => { const i = IDX.bed; return tops[i] - .8 * H + .398 * (hs[i] + .4 * H); }, done: () => LS.cur === "bed1" && performance.now() - LS.t0 > 3000 }, qa: { ch: "s2", p: .08, done: () => QA.fin || (QA.t0 > 0 && performance.now() - QA.t0 > QA.end) }, s4: { p: .70, done: () => STG.s4.i >= 2 }, s5: { p: .70, done: () => STG.s5.i >= 4 } };
+  /* お願いの前の物語「こんな経験ありませんか？」：画面にそろったら時間で5場面が進む（約13秒）。その間は下へ進めない。 */
+  const rqsEl = $("rqs"), RQS_END = 13200; let rqsT0 = 0, rqsStep = 0;
+  if (rqsEl) {
+    const rqsTick = () => { if (!rqsT0) return; const e = performance.now() - rqsT0, st = e < 1900 ? 1 : e < 5800 ? 2 : e < 9000 ? 3 : e < 11300 ? 4 : 5; if (st !== rqsStep) { rqsStep = st; rqsEl.dataset.step = String(st); } if (e < RQS_END + 400) setTimeout(rqsTick, 120); };
+    const rqsStart = () => { if (rqsT0 || RM) return; rqsT0 = performance.now(); rqsTick(); };
+    if ("IntersectionObserver" in window) new IntersectionObserver((es, o) => { if (es.some(x => x.isIntersecting)) { rqsStart(); o.disconnect(); } }, { threshold: .92 }).observe(rqsEl);
+  }
+  const LK = { rqs: { ch: "s4", p: 0, yf: () => rqsEl ? rqsEl.getBoundingClientRect().top + rawY() : 1e9, done: () => !rqsEl || RM || (rqsT0 > 0 && performance.now() - rqsT0 > RQS_END) }, cal: { p: 0, done: () => !window.papakueCalendar || window.papakueCalendar.done() }, s3: { p: .76, done: () => TAP.st === 2 }, add: { ch: "s3", p: 0, done: () => zvDone("add", "add") }, req: { ch: "s4", p: 0, done: () => zvDone("req", "req") }, thx: { ch: "s5", p: 0, done: () => zvDone("thx", "thx") }, bed1: { ch: "bed", p: 0, yf: () => { const i = IDX.bed; return tops[i] - .8 * H + .398 * (hs[i] + .4 * H); }, done: () => LS.cur === "bed1" && performance.now() - LS.t0 > 3000 }, qa: { ch: "s2", p: .08, done: () => QA.fin || (QA.t0 > 0 && performance.now() - QA.t0 > QA.end) }, s4: { p: .70, done: () => STG.s4.i >= 2 }, s5: { p: .70, done: () => STG.s5.i >= 4 } };
   const LS = { cur: null, y: 0, off: {}, vid: false }, skipBtn = $("lockSkip"), lockMsg = $("lockMsg"), mainEl = document.querySelector("main"); let lockPrev = rawY(), navUntil = performance.now() + 2500;   // 読み込み直後（#ハッシュ・戻るの復元）は対象外
   window.__LS = LS; window.__lockOff = list => list.forEach(k => { LS.off[k] = "test"; }); window.__rawY = rawY;
   const LOCKFIX = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -617,7 +624,7 @@
     if (y - prev > H * 1.2) return;   // End・つまみドラッグ・リンクなど、一気に大きく飛んだ時は、行き先を尊重してロックしない（途中のロックに引き戻されて最下部へ行けなかった）
     Object.keys(LK).sort((a, b) => lockYof(a) - lockYof(b)).some(k => { if (LS.off[k] || (k === "cal" && (window.papakueCalendar && window.papakueCalendar.done())) || (ZHOLD.includes(k) && LK[k].done())) return false; const ly = lockYof(k); if (prev <= ly && y >= ly - 1) { lockSet(k); return true; } return false; });
   }, { passive: true });
-  const ZHOLD = ["add", "req", "thx", "qa", "bed1"]; let wTgt = 0, wT = 0, upAcc = 0, upT = 0;   // 上向きの小さなホイール（トラックパッドのブレ）ではロックを解かない。250ms以内に合計60px以上、はっきり上へ戻した時だけ解く
+  const ZHOLD = ["add", "req", "thx", "qa", "bed1", "rqs"]; let wTgt = 0, wT = 0, upAcc = 0, upT = 0;   // 上向きの小さなホイール（トラックパッドのブレ）ではロックを解かない。250ms以内に合計60px以上、はっきり上へ戻した時だけ解く
   const holdAhead = (e, d) => { if (!lockOk() || navUntil > performance.now()) return false; const now = performance.now(), y = rawY();
     wTgt = (now - wT < 300 ? Math.max(y, wTgt) : y) + d; wT = now;
     return Object.keys(LK).sort((m, n) => lockYof(m) - lockYof(n)).some(k => { if (LS.off[k] || (ZHOLD.includes(k) || k === "cal") && LK[k].done()) return false; const ly = lockYof(k); if (y > ly + 1 || wTgt < ly) return false; if (e.cancelable) e.preventDefault(); if (ly - y <= 2) lockSet(k); else window.scrollTo({ top: Math.ceil(ly), behavior: "smooth" }); return true; }); };
@@ -641,7 +648,7 @@
   window.addEventListener("popstate", () => { navUntil = performance.now() + 2500; lockRelease(null); });
   document.addEventListener("focusin", () => { navUntil = performance.now() + 800; });   // Tab でのフォーカス移動によるスクロールでは、ロックしない
   /* 「スキップして先へ」「次へ進む」＝次の章の頭へ運ぶ（以前は同じ章の97%＝スマホが薄くなった位置に着いて、完了ボタンが残り、2回目は動かなかった）。 */
-  const NEXT = { cal: "s4", s3: "cal", s4: "s5", s5: "bed" };
+  const NEXT = { rqs: "s4", cal: "s4", s3: "cal", s4: "s5", s5: "bed" };
   const goNext = k => { const n = NEXT[k]; if (!n) return; const i = IDX[n]; navUntil = performance.now() + 2500; wentNext[k] = true; window.scrollTo({ top: tops[i] + (n === "bed" ? (hs[i] - H) * .08 : 0), behavior: RM ? "auto" : "smooth" }); };
   skipBtn.onclick = () => { const k = LS.cur; if (!k) return; lockRelease("skip"); if (k !== "hold") goNext(k); };
   $("nextGo").onclick = () => { const k = doneOwner; if (k) { if (LS.cur) lockRelease("done"); goNext(k); } };
