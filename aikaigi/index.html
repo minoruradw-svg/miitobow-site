@@ -878,6 +878,10 @@
 /* 「この会で、一緒にやること」の説明：文節で改行（本人指定） */
 .mean .it .sub .l{ display:block; white-space:nowrap; }
 
+/* FAQ最後のミートボー（のぞき）が、ひとつ前の答えの文字にかぶらないよう、前に余白を足す（本人指摘） */
+.faq .qa.last{ margin-top:calc(var(--u)*12.4); }
+@media (min-width:900px){ .faq .qa.last{ margin-top:0; } }
+
   /* ===== 見出しの文字アニメ（miitobow.com/start と同じ流儀：画面に入るたび1回・見出しの文字だけ動く・動きを減らす設定では静止） ===== */
   .hc,.bc{ display:inline-block; white-space:pre; }
   html.mo .cs-play .hc{ animation:hshift 1s linear var(--d) 1 both; }
