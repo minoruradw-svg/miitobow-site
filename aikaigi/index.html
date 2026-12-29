@@ -850,13 +850,13 @@
 .mean .pre{ font-size:calc(var(--u)*3.4); font-weight:700; line-height:1.5; color:var(--green); margin-bottom:calc(var(--u)*1.4); letter-spacing:.03em; }
 @media (min-width:900px){ .mean .pre{ font-size:calc(var(--u)*1.8); margin-bottom:calc(var(--u)*.9); } }
 
-/* 参加費の注記の右に、豆を挽くミートボー（Threadsのコツコツ動画の縮小版）。高さは注記2行ぶん */
-.flow .finewrap{ margin-top:calc(var(--u)*2.6); display:flex; align-items:center; justify-content:center; gap:calc(var(--u)*1.8); }
+/* 参加費の注記の右に、豆を挽くミートボーのスタンプ（GIPHY／Threads用の透過アニメ・「豆をひく」）。高さは注記2行ぶん */
+.flow .finewrap{ margin-top:calc(var(--u)*2.6); display:flex; align-items:center; justify-content:center; gap:calc(var(--u)*1.2); }
 .flow .finewrap .fine{ margin-top:0; text-align:left; text-wrap:auto; }
-.flow .finewrap .mill{ flex:none; height:calc(var(--u)*10.6); width:calc(var(--u)*15.9); border-radius:calc(var(--u)*1.8); object-fit:cover; background:#f6dcc4; pointer-events:none; }
+.flow .finewrap .mill{ flex:none; height:calc(var(--u)*11.6); width:calc(var(--u)*11.6); object-fit:contain; pointer-events:none; }
 @media (min-width:900px){
-  .flow .finewrap{ margin-top:calc(var(--u)*1.6); gap:calc(var(--u)*1.2); }
-  .flow .finewrap .mill{ height:calc(var(--u)*6.2); width:calc(var(--u)*9.3); border-radius:calc(var(--u)*1.1); }
+  .flow .finewrap{ margin-top:calc(var(--u)*1.6); gap:calc(var(--u)*.8); }
+  .flow .finewrap .mill{ height:calc(var(--u)*6.6); width:calc(var(--u)*6.6); }
 }
 
   /* ===== 見出しの文字アニメ（miitobow.com/start と同じ流儀：画面に入るたび1回・見出しの文字だけ動く・動きを減らす設定では静止） ===== */
@@ -962,7 +962,7 @@
         <li class="st"><svg class="cl" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47.5" fill="#fff" stroke="#182923" stroke-width="2.2"/><path d="M50 50V8A42 42 0 0 1 71.00 13.63Z" fill="#77D8B1"/><g stroke="#182923" stroke-width="2" stroke-linecap="round"><line x1="50" y1="9" x2="50" y2="17" transform="rotate(0 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(30 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(60 50 50)"/><line x1="50" y1="9" x2="50" y2="17" transform="rotate(90 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(120 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(150 50 50)"/><line x1="50" y1="9" x2="50" y2="17" transform="rotate(180 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(210 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(240 50 50)"/><line x1="50" y1="9" x2="50" y2="17" transform="rotate(270 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(300 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(330 50 50)"/></g><circle cx="50" cy="50" r="3.4" fill="#182923"/></svg><div><p class="lab">2回目</p><p class="big">約1時間</p></div><p class="sub">使った結果を持ち寄って、手直しします。<br>2回目も、対面で集まります。</p></li>
       </ol>
       <div class="fee"><span>参加費</span><i class="bar" aria-hidden="true"></i><b>3,000<small>円</small></b><i class="bar" aria-hidden="true"></i><span>全2回分</span><img class="m" src="img/m-peek.webp" width="280" height="288" alt="" loading="lazy"></div>
-      <div class="finewrap"><p class="fine">※第0期の創立メンバー価格です。<br class="k">初回は、ミートボーがコーヒーをいれます。</p><video class="mill" src="media/mill_s.mp4" poster="media/mill_s.webp" width="288" height="192" muted loop playsinline autoplay preload="metadata" aria-hidden="true" tabindex="-1"></video></div>
+      <div class="finewrap"><p class="fine">※第0期の創立メンバー価格です。<br class="k">初回は、ミートボーがコーヒーをいれます。</p><img class="mill" src="media/mame_s.webp" width="144" height="144" alt="" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -1285,13 +1285,6 @@
     if(!d)make(); document.dispatchEvent(new Event('pv-open')); d.showModal();
     var p=v.play(); if(p&&p.catch)p.catch(function(){});
   });
-})();
-</script>
-<script>
-/* 豆を挽く小さな動画：動きを減らす設定の人には止めて、最初の1コマだけ見せる */
-(function(){
-  var v=document.querySelector('video.mill'); if(!v) return;
-  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){ v.removeAttribute('autoplay'); v.pause(); }
 })();
 </script>
 </body>
