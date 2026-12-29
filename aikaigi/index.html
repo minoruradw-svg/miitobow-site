@@ -882,6 +882,9 @@
 .faq .qa.last{ margin-top:calc(var(--u)*12.4); }
 @media (min-width:900px){ .faq .qa.last{ margin-top:0; } }
 
+/* 返金のカード：文の区切りで改行（本人指定）。長い行は幅に合わせて折り返す */
+.lp > .rules .refund .l{ display:block; }
+
   /* ===== 見出しの文字アニメ（miitobow.com/start と同じ流儀：画面に入るたび1回・見出しの文字だけ動く・動きを減らす設定では静止） ===== */
   .hc,.bc{ display:inline-block; white-space:pre; }
   html.mo .cs-play .hc{ animation:hshift 1s linear var(--d) 1 both; }
@@ -1049,11 +1052,11 @@
       <h2>参加費の返金について</h2>
       <p>返金は、次の場合に行います。</p>
       <ul>
-        <li>主催者の都合で、会が開けなくなったとき（全額返金）</li>
-        <li>初回の開催日の7日前までに、キャンセルの連絡をいただいたとき（全額返金）</li>
-        <li>申込みの内容から、こちらでお断りしたとき（全額返金）</li>
+        <li><span class="l">主催者の都合で、会が開けなくなったとき</span><span class="l">（全額返金）</span></li>
+        <li><span class="l">初回の開催日の7日前までに</span><span class="l">キャンセルの連絡をいただいたとき（全額返金）</span></li>
+        <li><span class="l">申込みの内容から、こちらでお断りしたとき</span><span class="l">（全額返金）</span></li>
       </ul>
-      <p class="fine">お支払い前のキャンセルは、無料です。参加費は全2回分です。2回目だけ欠席されても、返金はしません。お願いに反する行為で、当日お断りした場合も、返金しません。</p>
+      <p class="fine"><span class="l">お支払い前のキャンセルは無料です。</span><span class="l">参加費は全2回分です。2回目だけ欠席されても、返金はしません。お願いに反する行為で当日お断りした場合も返金しません。</span></p>
     </div>
   </section>
   <section class="state" id="state" aria-label="いまの募集の状態">
