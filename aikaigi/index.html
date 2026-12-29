@@ -859,6 +859,9 @@
   .flow .finewrap .mill{ height:calc(var(--u)*6.6); width:calc(var(--u)*6.6); }
 }
 
+/* 「これから、こうなっていきたい」の導入文：文節で改行（本人指定） */
+.lp > .future .lead .l{ display:block; white-space:nowrap; }
+
   /* ===== 見出しの文字アニメ（miitobow.com/start と同じ流儀：画面に入るたび1回・見出しの文字だけ動く・動きを減らす設定では静止） ===== */
   .hc,.bc{ display:inline-block; white-space:pre; }
   html.mo .cs-play .hc{ animation:hshift 1s linear var(--d) 1 both; }
@@ -985,7 +988,7 @@
   </section>
   <section class="future" id="future" aria-label="これからの目標と、参加費の使い道">
     <h2>これから、こうなっていきたい</h2>
-    <p class="lead">この会は、まだ始まったばかりです。いっしょに育てていく仲間が増えたらうれしいです。</p>
+    <p class="lead"><span class="l">この会は、まだ始まったばかりです。</span><span class="l">いっしょに育てていく仲間が</span><span class="l">増えたらうれしいです。</span></p>
     <ol>
       <li class="now"><span class="no">1</span><p class="t">いま：少人数で、一緒に作る</p><p class="d">1組4人まで。顔の見える近さで、困りごとを1つずつ形にします。</p><img class="pic" src="images/future-1.webp" width="780" height="520" alt="駅の近くの小さな会議室で、ミートボーと3人が机を囲み、コーヒーを飲みながら、それぞれのパソコンやスマホで作っているところ" loading="lazy"></li>
       <li><span class="no">2</span><p class="t">次：教えられる人が増えていく</p><p class="d">参加した人の中から、教わるだけでなく、教えられる人が増えてきます。教わる人も、教える人も増えて、交流が深くなっていく形が理想です。</p><img class="pic" src="images/future-2.webp" width="780" height="520" alt="経験を積んだ人が、隣の人の画面を指さして教えているところ。ミートボーが見守っている" loading="lazy"></li>
