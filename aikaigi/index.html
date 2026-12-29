@@ -843,6 +843,9 @@
   .offer .sl .nn{ display:block; margin-bottom:calc(var(--u)*.6); }
   @media (min-width:900px){ .offer .sl .nn{ margin-bottom:calc(var(--u)*.9); line-height:1.15; } }
 
+/* 持ち寄る例の「形になるもの」：文節で改行（本人指定） */
+.offer .sl p.fm .l{ display:block; white-space:nowrap; }
+
   /* ===== 見出しの文字アニメ（miitobow.com/start と同じ流儀：画面に入るたび1回・見出しの文字だけ動く・動きを減らす設定では静止） ===== */
   .hc,.bc{ display:inline-block; white-space:pre; }
   html.mo .cs-play .hc{ animation:hshift 1s linear var(--d) 1 both; }
@@ -923,9 +926,9 @@
         <h2 class="ttl" id="of-h">持ち寄るのは<br><em>あなたの困りごと。</em></h2>
         <p class="lead2">後回しにしてきた一件を、<br>ひとつ持ってきてください。<br>初回に、その場でAIと形にします。</p>
         <div class="grid">
-          <div class="sl"><div class="box"><figure class="ill"><img src="img/pr-1.webp" width="640" height="640" alt="閉店後の美容室で、値上げのお知らせが書けずに考え込む店主の人形" loading="lazy"></figure><div class="tx"><div class="hd"><span class="nn">01</span><span class="who"><span>美容室を一人で営む</span> <span>ゆかりさん（40代）</span></span></div><p class="t">値上げのお知らせが、<br>書けずに1か月。</p><p class="fm"><b>形になるもの</b>貼り紙にもSNSにも使える、やわらかいお知らせ文</p></div></div></div>
-          <div class="sl l"><div class="box"><figure class="ill"><img src="img/pr-2.webp" width="640" height="640" alt="付せんと書類の山に囲まれて、月末の作業で休めずにいる事務の人形" loading="lazy"></figure><div class="tx"><div class="hd"><span class="nn">02</span><span class="who"><span>小さな会社の事務</span> <span>けんじさん（50代）</span></span></div><p class="t">月末の集計は、自分しか<br>分からず、休めない。</p><p class="fm"><b>形になるもの</b>口で説明するだけで、手順書の下書きに。1週間ほかの人に使ってもらって直す</p></div></div></div>
-          <div class="sl"><div class="box"><figure class="ill"><img src="img/pr-3.webp" width="640" height="640" alt="日曜の夜のキッチンで、献立と買い物リストに悩む母親の人形" loading="lazy"></figure><div class="tx"><div class="hd"><span class="nn">03</span><span class="who"><span>小学生の子がいる</span> <span>みかさん（30代）</span></span></div><p class="t">日曜の夜、献立と買い物<br>リストで30分。</p><p class="fm"><b>形になるもの</b>家族の好みを伝えると、1週間の献立と買い物リストが出る頼み方</p></div></div></div>
+          <div class="sl"><div class="box"><figure class="ill"><img src="img/pr-1.webp" width="640" height="640" alt="閉店後の美容室で、値上げのお知らせが書けずに考え込む店主の人形" loading="lazy"></figure><div class="tx"><div class="hd"><span class="nn">01</span><span class="who"><span>美容室を一人で営む</span> <span>ゆかりさん（40代）</span></span></div><p class="t">値上げのお知らせが、<br>書けずに1か月。</p><p class="fm"><b>形になるもの</b><span class="l">貼り紙にもSNSにも使える</span><span class="l">やわらかいお知らせ文</span></p></div></div></div>
+          <div class="sl l"><div class="box"><figure class="ill"><img src="img/pr-2.webp" width="640" height="640" alt="付せんと書類の山に囲まれて、月末の作業で休めずにいる事務の人形" loading="lazy"></figure><div class="tx"><div class="hd"><span class="nn">02</span><span class="who"><span>小さな会社の事務</span> <span>けんじさん（50代）</span></span></div><p class="t">月末の集計は、自分しか<br>分からず、休めない。</p><p class="fm"><b>形になるもの</b><span class="l">口で説明するだけで</span><span class="l">手順書の下書きに。</span><span class="l">1週間ほかの人に</span><span class="l">使ってもらって直す</span></p></div></div></div>
+          <div class="sl"><div class="box"><figure class="ill"><img src="img/pr-3.webp" width="640" height="640" alt="日曜の夜のキッチンで、献立と買い物リストに悩む母親の人形" loading="lazy"></figure><div class="tx"><div class="hd"><span class="nn">03</span><span class="who"><span>小学生の子がいる</span> <span>みかさん（30代）</span></span></div><p class="t">日曜の夜、献立と買い物<br>リストで30分。</p><p class="fm"><b>形になるもの</b><span class="l">家族の好みを伝えると</span><span class="l">1週間の献立と</span><span class="l">買い物リストが出る頼み方</span></p></div></div></div>
           <div class="sl you"><div class="box"><figure class="ill"><img src="img/m-shrug.webp" width="460" height="404" alt="両手を広げて問いかけるミートボー" loading="lazy"></figure><div class="tx"><p class="t">あなたの一件は？</p></div></div></div>
         </div>
         <p class="sub more">大きな悩みは、1週間以内に使う1件に絞ります。<br>お客さんの名前などは、伏せて持ってきてください。</p>
