@@ -846,6 +846,10 @@
 /* 持ち寄る例の「形になるもの」：文節で改行（本人指定） */
 .offer .sl p.fm .l{ display:block; white-space:nowrap; }
 
+/* 「だから、みなさんも」の前置き（本人指定：妻の一言をAIで叶えた→だから、と続ける） */
+.mean .pre{ font-size:calc(var(--u)*3.4); font-weight:700; line-height:1.5; color:var(--green); margin-bottom:calc(var(--u)*1.4); letter-spacing:.03em; }
+@media (min-width:900px){ .mean .pre{ font-size:calc(var(--u)*1.8); margin-bottom:calc(var(--u)*.9); } }
+
   /* ===== 見出しの文字アニメ（miitobow.com/start と同じ流儀：画面に入るたび1回・見出しの文字だけ動く・動きを減らす設定では静止） ===== */
   .hc,.bc{ display:inline-block; white-space:pre; }
   html.mo .cs-play .hc{ animation:hshift 1s linear var(--d) 1 both; }
@@ -906,6 +910,7 @@
   <section class="pg mean" aria-labelledby="mn-h">
     <div class="in">
       <div class="left">
+        <p class="pre">妻の一言をAIで叶えることができました✨</p>
         <h2 class="ttl" id="mn-h">だから、みなさんも<br><em>一緒ならできるはず。</em></h2>
         <p class="lead2">AIは、ひとりでも使えます。でも、つまずく所は人それぞれ。<br>作った本人がそばにいると、進めやすくなります。</p>
         <div class="panel lime"><p class="t">教わる講座ではありません。<br>困りごとを持ち寄って<br><em class="k">一緒に作る会</em>です。</p><img class="m" src="img/m-point.webp" width="524" height="590" alt="手でさし示すミートボー" loading="lazy"></div>
