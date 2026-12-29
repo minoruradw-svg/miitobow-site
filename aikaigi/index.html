@@ -868,6 +868,13 @@
 /* 「いま：少人数で、一緒に作る」の説明：2行（本人指定） */
 .lp > .future ol > li .d .l{ display:block; white-space:nowrap; }
 
+/* 参加費の帯を押すと申し込みへ（本人指定：参加費のところからも申し込みへ） */
+.flow a.fee{ text-decoration:none; cursor:pointer; transition:transform .15s ease; -webkit-tap-highlight-color:transparent; }
+.flow a.fee:hover{ transform:translateY(-.03em); }
+.flow a.fee:active{ transform:translateY(.1em); }
+.flow a.fee:focus-visible{ outline:3px solid var(--ink); outline-offset:3px; }
+@media (prefers-reduced-motion: reduce){ .flow a.fee{ transition:none; } }
+
   /* ===== 見出しの文字アニメ（miitobow.com/start と同じ流儀：画面に入るたび1回・見出しの文字だけ動く・動きを減らす設定では静止） ===== */
   .hc,.bc{ display:inline-block; white-space:pre; }
   html.mo .cs-play .hc{ animation:hshift 1s linear var(--d) 1 both; }
@@ -970,7 +977,7 @@
         <li class="arrow" aria-hidden="true"><span>→</span></li>
         <li class="st"><svg class="cl" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47.5" fill="#fff" stroke="#182923" stroke-width="2.2"/><path d="M50 50V8A42 42 0 0 1 71.00 13.63Z" fill="#77D8B1"/><g stroke="#182923" stroke-width="2" stroke-linecap="round"><line x1="50" y1="9" x2="50" y2="17" transform="rotate(0 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(30 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(60 50 50)"/><line x1="50" y1="9" x2="50" y2="17" transform="rotate(90 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(120 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(150 50 50)"/><line x1="50" y1="9" x2="50" y2="17" transform="rotate(180 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(210 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(240 50 50)"/><line x1="50" y1="9" x2="50" y2="17" transform="rotate(270 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(300 50 50)"/><line x1="50" y1="10.5" x2="50" y2="16" transform="rotate(330 50 50)"/></g><circle cx="50" cy="50" r="3.4" fill="#182923"/></svg><div><p class="lab">2回目</p><p class="big">約1時間</p></div><p class="sub">使った結果を持ち寄って、手直しします。<br>2回目も、対面で集まります。</p></li>
       </ol>
-      <div class="fee"><span>参加費</span><i class="bar" aria-hidden="true"></i><b>3,000<small>円</small></b><i class="bar" aria-hidden="true"></i><span>全2回分</span><img class="m" src="img/m-peek.webp" width="280" height="288" alt="" loading="lazy"></div>
+      <a class="fee" href="#apply" aria-label="参加を希望する（参加費3,000円・全2回分）"><span>参加費</span><i class="bar" aria-hidden="true"></i><b>3,000<small>円</small></b><i class="bar" aria-hidden="true"></i><span>全2回分</span><img class="m" src="img/m-peek.webp" width="280" height="288" alt="" loading="lazy"></a>
       <div class="finewrap"><p class="fine">※第0期の創立メンバー価格です。<br class="k">初回は、ミートボーがコーヒーをいれます。</p><img class="mill" src="media/mame_s.webp" width="144" height="144" alt="" aria-hidden="true"></div>
     </div>
   </section>
