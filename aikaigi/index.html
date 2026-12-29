@@ -885,6 +885,9 @@
 /* 返金のカード：文の区切りで改行（本人指定）。長い行は幅に合わせて折り返す */
 .lp > .rules .refund .l{ display:block; }
 
+/* よくある質問の答え：文の区切りで改行（本人指定） */
+.faq .a .l{ display:block; white-space:nowrap; }
+
   /* ===== 見出しの文字アニメ（miitobow.com/start と同じ流儀：画面に入るたび1回・見出しの文字だけ動く・動きを減らす設定では静止） ===== */
   .hc,.bc{ display:inline-block; white-space:pre; }
   html.mo .cs-play .hc{ animation:hshift 1s linear var(--d) 1 both; }
@@ -1032,10 +1035,10 @@
     <div class="in">
       <h2 class="ttl" id="fq-h">よくある質問</h2>
       <dl class="list">
-        <div class="qa"><dt class="q">AIを使ったことがなくても、大丈夫？</dt><dd class="a">初心者も歓迎です。<br>初回に、AIへの伝え方を一緒に練習します。</dd></div>
-        <div class="qa"><dt class="q">何を持っていけばいい？</dt><dd class="a">ふだん使っているパソコンかスマホを、<br>持ってきてください。操作は、ご自身の端末で行います。</dd></div>
-        <div class="qa"><dt class="q">人数が集まらなかったら？</dt><dd class="a">基本は3人です。募集から1か月で集まらなくても、<br>2人から開催します。</dd></div>
-        <div class="qa"><dt class="q">お金は、いつ払うの？</dt><dd class="a">日程が決まったあとに、請求書でお支払いいただきます。<br>確認ができたら、参加が決まります。</dd></div>
+        <div class="qa"><dt class="q">AIを使ったことがなくても、大丈夫？</dt><dd class="a"><span class="l">初心者も歓迎です。初回に、AIへの伝え方を</span><span class="l">一緒に練習します。</span></dd></div>
+        <div class="qa"><dt class="q">何を持っていけばいい？</dt><dd class="a"><span class="l">ふだん使っているパソコンかスマホを</span><span class="l">持ってきてください。</span><span class="l">操作は、ご自身の端末で行います。</span></dd></div>
+        <div class="qa"><dt class="q">人数が集まらなかったら？</dt><dd class="a"><span class="l">基本は3人です。募集から1か月で</span><span class="l">集まらなくても、2人から開催します。</span></dd></div>
+        <div class="qa"><dt class="q">お金は、いつ払うの？</dt><dd class="a"><span class="l">日程が決まったあとに、請求書でお支払い</span><span class="l">いただきます。</span><span class="l">確認ができたら、参加が決まります。</span></dd></div>
         <div class="qa last"><dt class="q">途中で分からなくなったら？<img class="peek" src="img/m-peek.webp" width="280" height="288" alt="" loading="lazy"></dt><dd class="a"><span class="nb">まず自分でAIに聞いてみてください。</span> <span class="nb">わからないときは</span><span class="nb">ミートボーに直接送れます。</span></dd></div>
       </dl>
     </div>
