@@ -39,7 +39,7 @@ function pick(arr, allowed) {   // 選択肢の中にあるものだけ残す（
 // スプレッドシートの数式として解釈される先頭文字を無効化（CSV/Sheets取り込み時の対策）
 function safeCell(v) {
   const s = String(v ?? "");
-  return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+  return /^[\s=+\-@\uFF1D\uFF0B\uFF0D\uFF20]/.test(s) ? "'" + s : s;   // 全角の＝＋－＠・先頭の空白/改行も無効化
 }
 
 async function appendToSheet(env, rec) {
@@ -60,11 +60,10 @@ async function appendToSheet(env, rec) {
 }
 
 async function notifyLine(env, rec) {
-  if (!env.LINE_TOKEN) return "unconfigured";
+  if (!env.LINE_TOKEN || !env.LINE_ADMIN_TO) return "unconfigured";   // 宛先が無い時にbroadcast（全友だちへ一斉送信）へ落とさない
   const text = `【AI作戦会議・参加希望】${NL}受付ID：${rec.id}${NL}希望地域：${rec.areas.join("・")}${NL}（くわしくはスプレッドシートで確認できます）`;
-  const push = !!env.LINE_ADMIN_TO;
-  const url = push ? "https://api.line.me/v2/bot/message/push" : "https://api.line.me/v2/bot/message/broadcast";
-  const payload = push ? { to: env.LINE_ADMIN_TO, messages: [{ type: "text", text }] } : { messages: [{ type: "text", text }] };
+  const url = "https://api.line.me/v2/bot/message/push";
+  const payload = { to: env.LINE_ADMIN_TO, messages: [{ type: "text", text }] };
   try {
     const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", Authorization: "Bearer " + env.LINE_TOKEN }, body: JSON.stringify(payload) });
     return res.ok ? "sent" : "failed";
