@@ -5,7 +5,7 @@
 // 保存先: 既存のMIITOBOW_BOARD KV。キーは「aikaigi:r:<受付ID>」＋索引「aikaigi:index」（list()は使わない＝無料枠の節約）。
 // 順序: 先に保存 → スプレッドシートへ1行追加（SHEET_WEBHOOK_URLがある時だけ）→ LINE通知。
 //       後ろの2つが失敗しても受付データは失われない（状態を残す）。通知本文に個人情報は載せない。
-import { denyIfBadPin } from "./board/_lib.js";
+import { denyIfBadPin, loadIndex, saveIndex, rebuildCache } from "./board/_lib.js";
 
 const AREAS = ["北九州", "福岡", "佐賀", "大分"];
 const TIMES = ["平日の昼", "平日の夜", "土日の昼", "土日の夜"];
@@ -70,6 +70,23 @@ async function notifyLine(env, rec) {
   } catch (e) { return "failed"; }
 }
 
+// 参加希望が届いたら、掲示板（運営者だけが見る）に1件投稿して知らせる。LINEが未設定でも気づけるようにするため。
+// 本文に載せるのは受付IDと希望地域だけ（名前・メール・困りごとは載せない）。失敗しても受付は成功のまま。
+async function notifyBoard(env, rec) {
+  try {
+    const createdAt = Date.now();
+    const id = crypto.randomUUID();
+    const post = { id, createdAt, title: "【AI作戦会議】新しい参加希望", text: `受付ID：${rec.id}${NL}希望地域：${rec.areas.join("・")}${NL}（くわしくは管理用の一覧で確認。個人情報はここに載せていません）` };
+    const key = `post:${createdAt}:${id}`;
+    await env.MIITOBOW_BOARD.put(key, JSON.stringify(post));
+    const index = await loadIndex(env);
+    const newIndex = [{ id, key, createdAt, hasImages: false, hasVideo: false }, ...index];
+    await saveIndex(env, newIndex);
+    await rebuildCache(env, newIndex);
+    return "sent";
+  } catch (e) { return "failed"; }
+}
+
 export async function onRequestPost({ request, env }) {
   if (!env.MIITOBOW_BOARD) return json({ error: "storage_unavailable" }, 503);
   let b;
@@ -119,6 +136,7 @@ export async function onRequestPost({ request, env }) {
   // 2) スプレッドシート 3) LINE通知（失敗しても受付は成功のまま。状態だけ残す）
   rec.sheet = await appendToSheet(env, rec);
   rec.notify = await notifyLine(env, rec);
+  rec.board = await notifyBoard(env, rec);
   try { await env.MIITOBOW_BOARD.put("aikaigi:r:" + rec.id, JSON.stringify(rec), { expirationTtl: RETENTION_TTL }); } catch (e) { /* 保存済み */ }
   return json({ ok: true, id: rec.id });
 }
