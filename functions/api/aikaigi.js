@@ -74,6 +74,11 @@ async function notifyLine(env, rec) {
 // 本文に載せるのは受付IDと希望地域だけ（名前・メール・困りごとは載せない）。失敗しても受付は成功のまま。
 async function notifyBoard(env, rec) {
   try {
+    // 掲示板が通知であふれないよう、全体で1時間に20件まで（超えた分は通知だけ飛ばす。受付自体は成功・保存済み）
+    const hkey = "aikaigi:bn:" + new Date().toISOString().slice(0, 13);
+    const n = parseInt((await env.MIITOBOW_BOARD.get(hkey)) || "0", 10);
+    if (n >= 20) return "skipped";
+    await env.MIITOBOW_BOARD.put(hkey, String(n + 1), { expirationTtl: 7200 });
     const createdAt = Date.now();
     const id = crypto.randomUUID();
     const post = { id, createdAt, title: "【AI作戦会議】新しい参加希望", text: `受付ID：${rec.id}${NL}希望地域：${rec.areas.join("・")}${NL}（くわしくは管理用の一覧で確認。個人情報はここに載せていません）` };
