@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>共有ノート - miitobow.com</title>
+<meta name="theme-color" content="#18833F">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: #F7FAF1; color: #182923; padding: 24px 16px 80px; min-height: 100vh;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .desc { font-size: 13px; color: #5d6e66; margin-bottom: 20px; line-height: 1.7; }
+
+  #lock { text-align: center; padding: 60px 0; }
+  #lock p { font-size: 14px; color: #5d6e66; margin-bottom: 20px; }
+  .pin-row { display: flex; gap: 10px; justify-content: center; }
+  .pin-box { width: 48px; height: 56px; text-align: center; font-size: 24px; border: 2px solid #cfe0c0; border-radius: 10px; background: #fff; color: #182923; }
+  .pin-box:focus { outline: none; border-color: #18833F; }
+  #lockError { color: #c0392b; font-size: 13px; margin-top: 14px; display: none; }
+  #lockError.show { display: block; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+  #app { display: none; }
+  #app.show { display: block; }
+
+  .card { background: #fff; border: 1px solid #dfe9d3; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .form-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  select, input[type=text], textarea {
+    font: inherit; font-size: 15px; color: #182923; background: #fff;
+    border: 1.5px solid #cfe0c0; border-radius: 10px; padding: 9px 11px;
+  }
+  select:focus, input[type=text]:focus, textarea:focus { outline: none; border-color: #18833F; }
+  input[type=text] { flex: 1; min-width: 140px; }
+  textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.6; }
+  .btn {
+    font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: #18833F;
+    border: 0; border-radius: 999px; padding: 10px 22px; cursor: pointer;
+    box-shadow: 0 2px 0 #0f5a2b, 0 6px 14px rgba(24,131,63,.18);
+  }
+  .btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #0f5a2b; }
+  .btn[disabled] { opacity: .5; cursor: default; }
+  .msg { font-size: 13px; color: #5d6e66; margin-left: 10px; }
+
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip { font: inherit; font-size: 13px; border: 1.5px solid #cfe0c0; background: #fff; color: #182923; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .chip.on { background: #D4F0A4; border-color: #77D8B1; font-weight: 700; }
+
+  .note-head { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5d6e66; margin-bottom: 8px; flex-wrap: wrap; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #D4F0A4; color: #18833F; }
+  .badge.mac { background: #77D8B1; color: #182923; }
+  .badge.phone, .badge.other { background: #e8eee2; color: #5d6e66; }
+  .proj { font-weight: 700; color: #182923; }
+  .note-text { font-size: 15px; line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
+  .del { margin-left: auto; font: inherit; font-size: 12px; background: none; border: 0; color: #9aa89f; cursor: pointer; }
+  .del:hover { color: #c0392b; }
+  .empty { text-align: center; color: #5d6e66; font-size: 14px; padding: 30px 0; }
+</style>
+</head><body>
+<div class="wrap">
+  <h1>共有ノート</h1>
+  <p class="desc">PCの秘書・Macの秘書2・スマホで、進捗や決まったことを書き込む共通の記録帳です。文章だけ（画像・ファイル・秘密情報は書かないでください）。</p>
+
+  <div id="lock">
+    <p>PINコードを入力してください</p>
+    <div class="pin-row">
+      <input class="pin-box" type="tel" inputmode="numeric" maxlength="1">
+      <input class="pin-box" type="tel" inputmode="numeric" maxlength="1">
+      <input class="pin-box" type="tel" inputmode="numeric" maxlength="1">
+      <input class="pin-box" type="tel" inputmode="numeric" maxlength="1">
+    </div>
+    <div id="lockError">PINが違います</div>
+  </div>
+
+  <div id="app">
+    <div class="card">
+      <div class="form-row">
+        <select id="from">
+          <option value="pc">PCの秘書</option>
+          <option value="mac">Macの秘書2</option>
+          <option value="phone">スマホ</option>
+          <option value="other">その他</option>
+        </select>
+        <input type="text" id="project" list="projList" placeholder="案件名（例：AI作戦会議）" maxlength="40">
+        <datalist id="projList"></datalist>
+      </div>
+      <textarea id="text" placeholder="進捗・決めたこと・次にやること（4000文字まで）" maxlength="4000"></textarea>
+      <div style="margin-top:10px;"><button class="btn" id="save">書き込む</button><span class="msg" id="msg"></span></div>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var SESSION_KEY = "miitobow-notes-pin";
+  var FROM_KEY = "miitobow-notes-from";
+  var lockEl = document.getElementById("lock");
+  var lockError = document.getElementById("lockError");
+  var appEl = document.getElementById("app");
+  var pinBoxes = Array.prototype.slice.call(document.querySelectorAll(".pin-box"));
+  var listEl = document.getElementById("list");
+  var filtersEl = document.getElementById("filters");
+  var msgEl = document.getElementById("msg");
+  var fromEl = document.getElementById("from");
+  var projEl = document.getElementById("project");
+  var textEl = document.getElementById("text");
+  var saveBtn = document.getElementById("save");
+  var currentPin = null, notes = [], activeProject = "";
+  var FROM_LABEL = { pc: "PCの秘書", mac: "Macの秘書2", phone: "スマホ", other: "その他" };
+
+  function api(method, path, body) {
+    var h = { "X-Board-Pin": currentPin };
+    if (body) h["Content-Type"] = "application/json";
+    return fetch(path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined });
+  }
+
+  function fmt(ts) {
+    var d = new Date(ts);
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function render() {
+    var projects = [];
+    notes.forEach(function (n) { if (n.project && projects.indexOf(n.project) < 0) projects.push(n.project); });
+    var dl = document.getElementById("projList"); dl.innerHTML = "";
+    projects.forEach(function (p) { var o = document.createElement("option"); o.value = p; dl.appendChild(o); });
+
+    filtersEl.innerHTML = "";
+    [""].concat(projects).forEach(function (p) {
+      var b = document.createElement("button");
+      b.className = "chip" + (p === activeProject ? " on" : "");
+      b.textContent = p || "すべて";
+      b.onclick = function () { activeProject = p; render(); };
+      filtersEl.appendChild(b);
+    });
+
+    listEl.innerHTML = "";
+    var shown = notes.filter(function (n) { return !activeProject || n.project === activeProject; });
+    if (!shown.length) { var e = document.createElement("div"); e.className = "empty"; e.textContent = "まだ記録がありません"; listEl.appendChild(e); return; }
+    shown.forEach(function (n) {
+      var card = document.createElement("div"); card.className = "card";
+      var head = document.createElement("div"); head.className = "note-head";
+      var badge = document.createElement("span"); badge.className = "badge " + n.from; badge.textContent = FROM_LABEL[n.from] || "その他";
+      var time = document.createElement("span"); time.textContent = fmt(n.ts);
+      head.appendChild(badge); head.appendChild(time);
+      if (n.project) { var pj = document.createElement("span"); pj.className = "proj"; pj.textContent = n.project; head.appendChild(pj); }
+      var del = document.createElement("button"); del.className = "del"; del.textContent = "削除";
+      del.onclick = function () {
+        if (!confirm("この記録を削除しますか？")) return;
+        api("DELETE", "/api/notes?id=" + encodeURIComponent(n.id)).then(function (r) { if (r.status === 204) load(); });
+      };
+      head.appendChild(del);
+      var body = document.createElement("div"); body.className = "note-text"; body.textContent = n.text;
+      card.appendChild(head); card.appendChild(body); listEl.appendChild(card);
+    });
+  }
+
+  function load() {
+    return api("GET", "/api/notes").then(function (r) { return r.json(); }).then(function (d) { notes = d.notes || []; render(); });
+  }
+
+  saveBtn.onclick = function () {
+    var text = textEl.value.trim();
+    if (!text) { msgEl.textContent = "本文を入れてください"; return; }
+    saveBtn.disabled = true; msgEl.textContent = "保存中…";
+    try { localStorage.setItem(FROM_KEY, fromEl.value); } catch (e) {}
+    api("POST", "/api/notes", { from: fromEl.value, project: projEl.value, text: text }).then(function (r) {
+      saveBtn.disabled = false;
+      if (r.status === 201) { textEl.value = ""; msgEl.textContent = "書き込みました"; load(); }
+      else msgEl.textContent = "保存できませんでした（" + r.status + "）";
+    }).catch(function () { saveBtn.disabled = false; msgEl.textContent = "通信に失敗しました"; });
+  };
+
+  function showApp(pin) {
+    currentPin = pin;
+    lockEl.style.display = "none"; appEl.classList.add("show");
+    try { var f = localStorage.getItem(FROM_KEY); if (f) fromEl.value = f; } catch (e) {}
+    load();
+  }
+
+  function tryUnlock(pin) {
+    fetch("/api/notes", { headers: { "X-Board-Pin": pin } }).then(function (res) {
+      if (res.status === 401 || res.status === 429) {
+        lockError.textContent = res.status === 429 ? "しばらく待ってからやり直してください" : "PINが違います";
+        lockError.classList.add("show"); lockEl.classList.add("shake");
+        setTimeout(function () { lockEl.classList.remove("shake"); }, 350);
+        pinBoxes.forEach(function (b) { b.value = ""; }); pinBoxes[0].focus();
+        try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+        return;
+      }
+      try { sessionStorage.setItem(SESSION_KEY, pin); } catch (e) {}
+      showApp(pin);
+    });
+  }
+
+  pinBoxes.forEach(function (box, i) {
+    box.addEventListener("input", function () {
+      box.value = box.value.replace(/\D/g, "").slice(0, 1);
+      if (box.value && i < pinBoxes.length - 1) pinBoxes[i + 1].focus();
+      var pin = pinBoxes.map(function (b) { return b.value; }).join("");
+      if (pin.length === pinBoxes.length) tryUnlock(pin);
+    });
+    box.addEventListener("keydown", function (e) { if (e.key === "Backspace" && !box.value && i > 0) pinBoxes[i - 1].focus(); });
+  });
+
+  var saved = null;
+  try { saved = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
+  if (saved) tryUnlock(saved); else pinBoxes[0].focus();
+})();
+</script>
+</body></html>
