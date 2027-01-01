@@ -16,7 +16,8 @@
 
   #lock { text-align: center; padding: 64px 0; }
   #lock label { display: block; font-size: 15px; margin-bottom: 14px; }
-  #pin { width: 190px; height: 60px; text-align: center; font-size: 28px; letter-spacing: .4em; padding-left: .4em; border: 2px solid #8fae86; border-radius: 12px; background: #fff; color: #182923; -webkit-text-security: disc; }
+  #pin { display: block; width: 100%; max-width: 320px; height: 54px; margin: 0 auto 16px; font-size: 18px; padding: 0 14px; border: 2px solid #8fae86; border-radius: 12px; background: #fff; color: #182923; }
+  .user { position: absolute; width: 1px; height: 1px; opacity: 0; border: 0; pointer-events: none; }
   #lockError { color: #b3301f; font-size: 14px; margin-top: 14px; min-height: 1.7em; }
 
   .total { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
@@ -60,8 +61,10 @@
   <h1>AI作戦会議 申込みの確認</h1>
 
   <form id="lock">
-    <label for="pin">PIN（4桁）を入れてください</label>
-    <input id="pin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off">
+    <label for="pin">合言葉を入れてください</label>
+    <input class="user" type="text" name="username" autocomplete="username" value="aikaigi" tabindex="-1" aria-hidden="true" readonly>
+    <input id="pin" type="password" name="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
+    <button class="btn" id="enter" type="submit">開く</button>
     <p id="lockError" role="alert"></p>
   </form>
 
@@ -84,7 +87,7 @@
     <div id="list"></div>
     <details id="cancelBox" hidden><summary id="cancelTitle"></summary><div id="cancelled"></div></details>
 
-    <p class="foot"><button class="plain" id="logout" type="button">画面を閉じる（PINをかけ直す）</button></p>
+    <p class="foot"><button class="plain" id="logout" type="button">画面を閉じる（合言葉をかけ直す）</button></p>
   </div>
 </main>
 
@@ -178,15 +181,16 @@
 
   function load(p) {
     if (busy) return;
-    busy = true; $("reload").disabled = true; pinEl.disabled = true; $("lockError").textContent = "";
+    busy = true; $("reload").disabled = $("enter").disabled = true; $("lockError").textContent = "";
     var msg = null, out = false, data = null;
-    fetch("/api/aikaigi", { headers: { "X-Board-Pin": p }, cache: "no-store" }).then(function (res) {
-      if (res.status === 401) { out = true; msg = "PINが違います"; return; }
+    var h = {}; h[/^\d{4}$/.test(p) ? "X-Board-Pin" : "X-Aikaigi-Pass"] = encodeURIComponent(p);   // 4桁＝合言葉を登録する前のPIN
+    fetch("/api/aikaigi", { headers: h, cache: "no-store" }).then(function (res) {
+      if (res.status === 401) { out = true; msg = "合言葉が違います"; return; }
       if (res.status === 429) { out = true; msg = "間違いが続いたため、15分ほど待ってください"; return; }
       if (!res.ok) throw new Error(res.status);
       return res.json().then(function (j) { data = j.items; });
     }).catch(function () { msg = "読み込めませんでした。もう一度お試しください。"; }).then(function () {
-      busy = false; $("reload").disabled = false; pinEl.disabled = false;
+      busy = false; $("reload").disabled = $("enter").disabled = false;
       if (out) return lock(msg);
       if (msg || !data) return fail(msg || "読み込めませんでした。");
       pin = p; store(ses, KEY, p);
@@ -195,11 +199,11 @@
     });
   }
 
-  pinEl.addEventListener("input", function () {
-    pinEl.value = pinEl.value.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); }).replace(/\D/g, "");
-    if (pinEl.value.length === 4) load(pinEl.value);
+  $("lock").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = pinEl.value.trim();
+    if (v) load(v); else pinEl.focus();
   });
-  $("lock").addEventListener("submit", function (e) { e.preventDefault(); if (pinEl.value.length === 4) load(pinEl.value); });
   $("reload").addEventListener("click", function () { load(pin); });
   $("logout").addEventListener("click", function () { lock(); });
 

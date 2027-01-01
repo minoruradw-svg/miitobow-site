@@ -1,5 +1,5 @@
 // POST /api/aikaigi -> 「ミートボーのAI作戦会議」参加希望フォームの受付。
-// GET  /api/aikaigi -> 受付一覧（X-Board-Pinヘッダー必須）。?format=csv でスプレッドシートに貼れるCSV。
+// GET  /api/aikaigi -> 受付一覧（X-Aikaigi-Passヘッダー必須。AIKAIGI_PASS未登録の間はX-Board-Pin）。?format=csv でスプレッドシートに貼れるCSV。
 //
 // 【試作・未公開】このフォルダ（form-test）はこのPCの中だけで動かす試作。サイト(miitobow-site)にはまだ入れていない。
 // 保存先: 既存のMIITOBOW_BOARD KV。キーは「aikaigi:r:<受付ID>」＋索引「aikaigi:index」（list()は使わない＝無料枠の節約）。
@@ -165,6 +165,28 @@ async function recount(env) {   // 受付データから人数を数え直す（
   return c;
 }
 
+// 申込みデータ専用の合言葉（2027-01-02）。環境変数 AIKAIGI_PASS があればそれだけを受け付け、掲示板のPINでは開かない。
+// 未登録の間だけ従来のPINで動く（登録した時点で切り替わる）。短すぎる値は設定ミスとして誰も通さない。
+const MIN_PASS = 12, PASS_FAILS = 10, PASS_LOCK = 15 * 60;
+async function denyIfNotAdmin(request, env) {
+  const want = String(env.AIKAIGI_PASS || "").trim();
+  if (!want) return denyIfBadPin(request, env);
+  if (want.length < MIN_PASS) return json({ error: "pass_misconfigured" }, 503);
+  const sent = request.headers.get("X-Aikaigi-Pass") || "";
+  const tried = sent || request.headers.get("X-Board-Pin") || "";
+  if (!tried) return json({ error: "unauthorized" }, 401);   // 何も入れていない要求は失敗に数えない
+  const key = "aikaigi:pf:" + (await sha(request.headers.get("CF-Connecting-IP") || "unknown"));
+  const fails = parseInt((await env.MIITOBOW_BOARD.get(key)) || "0", 10) || 0;
+  if (fails >= PASS_FAILS) return json({ error: "locked", retryAfterSeconds: PASS_LOCK }, 429);
+  let got = ""; try { got = decodeURIComponent(sent).trim(); } catch (e) { got = ""; }   // ヘッダーに日本語は入らないのでURLエンコードで届く
+  if (got && (await sha(got)) === (await sha(want))) {   // ハッシュ同士で比べる（比較時間から推測されないように）
+    if (fails) { try { await env.MIITOBOW_BOARD.delete(key); } catch (e) { /* 回数は15分で消える */ } }
+    return null;
+  }
+  try { await env.MIITOBOW_BOARD.put(key, String(fails + 1), { expirationTtl: PASS_LOCK }); } catch (e) { /* 数えられなくても通さない */ }
+  return json({ error: "unauthorized" }, 401);
+}
+
 function csvCell(v) { const s = safeCell(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 
 export async function onRequestGet({ request, env }) {
@@ -172,7 +194,7 @@ export async function onRequestGet({ request, env }) {
     const counts = { ...emptyCounts(), ...(await readCounts(env)) };
     return new Response(JSON.stringify({ cap: CAP, counts }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
   }
-  const denied = await denyIfBadPin(request, env);
+  const denied = await denyIfNotAdmin(request, env);
   if (denied) return denied;
   let idx = [];
   try { idx = JSON.parse((await env.MIITOBOW_BOARD.get("aikaigi:index")) || "[]"); } catch (e) { idx = []; }
@@ -191,7 +213,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPatch({ request, env }) {   // 運営用：{id, status} で状態を変える（キャンセル＝人数から外れる）
-  const denied = await denyIfBadPin(request, env);
+  const denied = await denyIfNotAdmin(request, env);
   if (denied) return denied;
   let b; try { b = await request.json(); } catch (e) { return json({ error: "invalid_body" }, 400); }
   if (!b || !/^A-\d{8}-[0-9a-f]{6}$/.test(String(b.id || "")) || !STATUSES.includes(b.status)) return json({ error: "invalid" }, 400);
