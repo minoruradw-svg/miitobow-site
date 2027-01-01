@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>申込みの確認 - AI作戦会議</title>
+<meta name="theme-color" content="#18833F">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif; background: #F7FAF1; color: #182923; padding: 24px 16px 64px; line-height: 1.7; }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  h1 { font-size: 22px; line-height: 1.4; }
+  h2 { font-size: 17px; margin: 32px 0 12px; }
+  .sub { font-size: 14px; color: #52635b; }
+  [hidden] { display: none !important; }
+
+  #lock { text-align: center; padding: 64px 0; }
+  #lock label { display: block; font-size: 15px; margin-bottom: 14px; }
+  #pin { width: 190px; height: 60px; text-align: center; font-size: 28px; letter-spacing: .4em; padding-left: .4em; border: 2px solid #8fae86; border-radius: 12px; background: #fff; color: #182923; -webkit-text-security: disc; }
+  #lockError { color: #b3301f; font-size: 14px; margin-top: 14px; min-height: 1.7em; }
+
+  .total { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+  .num { font-size: 56px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .num small { font-size: 20px; margin-left: 4px; }
+  .btn { font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: #18833F; border: 0; border-radius: 999px; min-height: 46px; padding: 0 24px; cursor: pointer; box-shadow: 0 2px 0 #0f5a2b; white-space: nowrap; }
+  .btn:active { transform: translateY(2px); box-shadow: none; }
+  .btn[disabled] { opacity: .55; cursor: default; }
+  :focus-visible { outline: 3px solid #77D8B1; outline-offset: 2px; }
+  #loadError { background: #fdeeea; color: #8f2617; font-size: 14px; border-radius: 10px; padding: 10px 14px; margin-top: 14px; }
+
+  .areas { background: #fff; border: 1px solid #dfe9d3; border-radius: 14px; list-style: none; }
+  .areas li { display: grid; grid-template-columns: 4.2em 3em 1fr; align-items: center; gap: 8px; padding: 13px 16px; }
+  .areas li + li { border-top: 1px solid #e9f0e0; }
+  .areas b { font-size: 16px; }
+  .areas .n { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .areas .s { font-size: 14px; color: #52635b; text-align: right; }
+  .areas .ok .s { color: #137036; font-weight: 700; }
+  .note { font-size: 13px; color: #52635b; margin-top: 8px; }
+
+  .item { background: #fff; border: 1px solid #dfe9d3; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  .top { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #52635b; }
+  .new { background: #D4F0A4; color: #182923; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 8px; }
+  .where { font-size: 17px; font-weight: 700; margin: 4px 0 2px; overflow-wrap: anywhere; }
+  .when { font-size: 14px; }
+  details.more { margin-top: 10px; border-top: 1px solid #e9f0e0; }
+  summary { cursor: pointer; font-size: 15px; font-weight: 700; color: #137036; padding: 11px 0 3px; }
+  dl { display: grid; grid-template-columns: 6.5em 1fr; gap: 8px 10px; font-size: 15px; padding-top: 8px; }
+  dt { color: #52635b; font-size: 14px; }
+  dd { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+  dd a { color: #137036; }
+  .empty { background: #fff; border: 1px solid #dfe9d3; border-radius: 14px; text-align: center; font-size: 15px; padding: 28px 16px; }
+  #cancelBox { margin-top: 24px; }
+  #cancelBox > summary { color: #52635b; margin-bottom: 8px; }
+  #cancelBox .item { background: transparent; }
+  .foot { margin-top: 32px; text-align: center; }
+  .plain { font: inherit; font-size: 14px; color: #52635b; background: none; border: 0; text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 12px; }
+</style>
+</head><body>
+<main class="wrap">
+  <h1>AI作戦会議 申込みの確認</h1>
+
+  <form id="lock">
+    <label for="pin">PIN（4桁）を入れてください</label>
+    <input id="pin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off">
+    <p id="lockError" role="alert"></p>
+  </form>
+
+  <div id="app" hidden>
+    <div class="total">
+      <div>
+        <p class="sub">いまの申込み</p>
+        <p class="num"><span id="total">0</span><small>人</small></p>
+      </div>
+      <button class="btn" id="reload" type="button">最新にする</button>
+    </div>
+    <p class="sub" id="updated"></p>
+    <p id="loadError" role="alert" hidden></p>
+
+    <h2>地域ごとの人数</h2>
+    <ul class="areas" id="areas"></ul>
+    <p class="note">1組4人まで・2人から開催。2つ以上の地域を選んだ人は、それぞれに数えています。</p>
+
+    <h2>申込みの一覧</h2>
+    <div id="list"></div>
+    <details id="cancelBox" hidden><summary id="cancelTitle"></summary><div id="cancelled"></div></details>
+
+    <p class="foot"><button class="plain" id="logout" type="button">画面を閉じる（PINをかけ直す）</button></p>
+  </div>
+</main>
+
+<script>
+(function () {
+  var KEY = "miitobow-aikaigi-admin-pin", SEEN = "miitobow-aikaigi-seen";
+  var AREAS = ["北九州", "福岡", "佐賀", "大分"], CAP = 4, MIN = 2;
+  var STATUS = { "new": "受付", scheduling: "日程調整中", paid: "支払い済み", confirmed: "参加確定", cancelled: "取り消し" };
+  var $ = function (id) { return document.getElementById(id); };
+  var pinEl = $("pin"), pin = "", busy = false, fresh = {};
+
+  function store(s, k, v) {   // 保存が使えないブラウザでも止まらないように
+    try { if (v === undefined) return s().getItem(k); if (v === null) s().removeItem(k); else s().setItem(k, v); } catch (e) {}
+    return null;
+  }
+  var ses = function () { return sessionStorage; }, loc = function () { return localStorage; };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function when(d) {
+    return new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", weekday: "short", hour: "numeric", minute: "2-digit" }).format(d);
+  }
+  function join(a) { return (a || []).join("・"); }
+
+  function seats(n) {
+    if (n < MIN) return "開催まであと" + (MIN - n) + "人";
+    if (n < CAP) return "開催できます（残り" + (CAP - n) + "席）";
+    if (n === CAP) return "満席です";
+    var over = n - CAP;
+    return "1組目は満席・2組目に" + over + "人";
+  }
+
+  function card(r) {
+    var box = el("article", "item"), top = el("div", "top");
+    if (fresh[r.id]) top.appendChild(el("span", "new", "新着"));
+    top.appendChild(el("span", "", when(new Date(r.at))));
+    top.appendChild(el("span", "", STATUS[r.status] || r.status));
+    box.appendChild(top);
+    box.appendChild(el("p", "where", join(r.areas) + "（" + r.station + "）"));
+    box.appendChild(el("p", "when", join(r.times)));
+    var d = el("details", "more"), dl = el("dl");
+    d.appendChild(el("summary", "", "名前・連絡先・困りごとを見る"));
+    [["呼び名", r.nick], ["メール", r.contact], ["ジャンル", (r.genres || []).join("\n")], ["AIの経験", r.exp], ["困りごと", r.memo || "（記入なし）"], ["受付ID", r.id]].forEach(function (x) {
+      dl.appendChild(el("dt", "", x[0]));
+      var dd = el("dd");
+      if (x[0] === "メール") { var a = el("a", "", x[1]); a.href = "mailto:" + encodeURIComponent(x[1]); dd.appendChild(a); }
+      else dd.textContent = x[1];
+      dl.appendChild(dd);
+    });
+    d.appendChild(dl); box.appendChild(d);
+    return box;
+  }
+
+  function render(items) {
+    var seen = [];
+    try { seen = JSON.parse(store(loc, SEEN)) || []; } catch (e) {}
+    items.forEach(function (r) { if (r.status !== "cancelled" && seen.indexOf(r.id) < 0) fresh[r.id] = true; });
+    store(loc, SEEN, JSON.stringify(items.map(function (r) { return r.id; })));   // 残すのは受付IDだけ
+
+    var live = items.filter(function (r) { return r.status !== "cancelled"; });
+    var gone = items.filter(function (r) { return r.status === "cancelled"; });
+    $("total").textContent = live.length;
+    $("updated").textContent = when(new Date()) + " 時点";
+
+    $("areas").replaceChildren.apply($("areas"), AREAS.map(function (a) {
+      var n = live.filter(function (r) { return (r.areas || []).indexOf(a) >= 0; }).length;
+      var li = el("li", n >= MIN ? "ok" : "");
+      li.appendChild(el("b", "", a)); li.appendChild(el("span", "n", n + "人")); li.appendChild(el("span", "s", seats(n)));
+      return li;
+    }));
+    $("list").replaceChildren.apply($("list"), live.length ? live.map(card) : [el("p", "empty", "まだ申込みはありません")]);
+    $("cancelBox").hidden = !gone.length;
+    $("cancelTitle").textContent = "取り消した申込み（" + gone.length + "件）";
+    $("cancelled").replaceChildren.apply($("cancelled"), gone.map(card));
+  }
+
+  function lock(msg) {
+    pin = ""; fresh = {}; store(ses, KEY, null);
+    $("app").hidden = true; $("lock").hidden = false;
+    ["areas", "list", "cancelled"].forEach(function (id) { $(id).replaceChildren(); });
+    $("lockError").textContent = msg || ""; pinEl.value = ""; pinEl.focus();
+  }
+  function fail(msg) {   // 開いた後の失敗は、前の表示を残したまま知らせる
+    if ($("app").hidden) { $("lockError").textContent = msg; pinEl.value = ""; pinEl.focus(); return; }
+    $("loadError").textContent = msg + " 下の表示は前回のものです。"; $("loadError").hidden = false;
+  }
+
+  function load(p) {
+    if (busy) return;
+    busy = true; $("reload").disabled = true; pinEl.disabled = true; $("lockError").textContent = "";
+    var msg = null, out = false, data = null;
+    fetch("/api/aikaigi", { headers: { "X-Board-Pin": p }, cache: "no-store" }).then(function (res) {
+      if (res.status === 401) { out = true; msg = "PINが違います"; return; }
+      if (res.status === 429) { out = true; msg = "間違いが続いたため、15分ほど待ってください"; return; }
+      if (!res.ok) throw new Error(res.status);
+      return res.json().then(function (j) { data = j.items; });
+    }).catch(function () { msg = "読み込めませんでした。もう一度お試しください。"; }).then(function () {
+      busy = false; $("reload").disabled = false; pinEl.disabled = false;
+      if (out) return lock(msg);
+      if (msg || !data) return fail(msg || "読み込めませんでした。");
+      pin = p; store(ses, KEY, p);
+      $("loadError").hidden = true; $("lock").hidden = true; $("app").hidden = false;
+      render(data);
+    });
+  }
+
+  pinEl.addEventListener("input", function () {
+    pinEl.value = pinEl.value.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); }).replace(/\D/g, "");
+    if (pinEl.value.length === 4) load(pinEl.value);
+  });
+  $("lock").addEventListener("submit", function (e) { e.preventDefault(); if (pinEl.value.length === 4) load(pinEl.value); });
+  $("reload").addEventListener("click", function () { load(pin); });
+  $("logout").addEventListener("click", function () { lock(); });
+
+  var saved = store(ses, KEY);
+  if (saved) load(saved); else pinEl.focus();
+})();
+</script>
+</body></html>
